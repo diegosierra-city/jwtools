@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-24T18:36:28Z",
+  "source": "static/icon.svg",
+  "sourceKind": "authored-svg",
+  "generator": "sharp 0.35.5",
+  "outputs": [
+    {
+      "path": "static/icon-192.png",
+      "width": 192,
+      "height": 192,
+      "operation": "SVG rendered directly at 192x192."
+    },
+    {
+      "path": "static/icon-512.png",
+      "width": 512,
+      "height": 512,
+      "operation": "SVG rendered directly at 512x512."
+    },
+    {
+      "path": "static/maskable-512.png",
+      "width": 512,
+      "height": 512,
+      "operation": "SVG rendered at 384x384 and centered on a 512x512 #1E3A8A canvas, preserving the maskable safe zone."
+    }
+  ]
+}

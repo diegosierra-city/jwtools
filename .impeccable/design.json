@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T00:00:00.000Z",
+  "title": "Design System: JW Tools",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Sapphire",
+        "canonical": "#1E3A8A",
+        "tonalRamp": ["oklch(15% 0.04 265)", "oklch(22% 0.07 265)", "oklch(30% 0.11 265)", "oklch(38% 0.15 265)", "oklch(48% 0.17 265)", "oklch(60% 0.18 265)", "oklch(74% 0.13 265)", "oklch(92% 0.04 265)"]
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "Midnight Sapphire",
+        "canonical": "#172554",
+        "tonalRamp": ["oklch(12% 0.03 265)", "oklch(18% 0.05 265)", "oklch(24% 0.07 265)", "oklch(29% 0.09 265)", "oklch(36% 0.11 265)", "oklch(46% 0.12 265)", "oklch(62% 0.10 265)", "oklch(88% 0.03 265)"]
+      },
+      "interactive": {
+        "role": "secondary",
+        "displayName": "Royal Azure",
+        "canonical": "#2563EB",
+        "tonalRamp": ["oklch(16% 0.05 259)", "oklch(23% 0.09 259)", "oklch(31% 0.13 259)", "oklch(39% 0.17 259)", "oklch(48% 0.20 259)", "oklch(60% 0.21 259)", "oklch(75% 0.15 259)", "oklch(93% 0.04 259)"]
+      },
+      "affirmative": {
+        "role": "tertiary",
+        "displayName": "Deep Teal",
+        "canonical": "#0D9488",
+        "tonalRamp": ["oklch(15% 0.04 178)", "oklch(22% 0.06 178)", "oklch(29% 0.08 178)", "oklch(37% 0.10 178)", "oklch(46% 0.11 178)", "oklch(58% 0.12 178)", "oklch(74% 0.11 178)", "oklch(93% 0.04 178)"]
+      },
+      "affirmative-deep": {
+        "role": "tertiary",
+        "displayName": "Dark Teal",
+        "canonical": "#0F766E",
+        "tonalRamp": ["oklch(13% 0.03 178)", "oklch(19% 0.05 178)", "oklch(26% 0.07 178)", "oklch(33% 0.08 178)", "oklch(41% 0.09 178)", "oklch(52% 0.10 178)", "oklch(70% 0.09 178)", "oklch(91% 0.03 178)"]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cool Canvas",
+        "canonical": "#F8FAFC",
+        "tonalRamp": ["oklch(15% 0.01 220)", "oklch(22% 0.01 220)", "oklch(30% 0.01 220)", "oklch(38% 0.01 220)", "oklch(48% 0.01 220)", "oklch(60% 0.01 220)", "oklch(76% 0.01 220)", "oklch(97% 0.005 220)"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["oklch(15% 0 0)", "oklch(22% 0 0)", "oklch(30% 0 0)", "oklch(38% 0 0)", "oklch(48% 0 0)", "oklch(60% 0 0)", "oklch(76% 0 0)", "oklch(100% 0 0)"]
+      },
+      "surface-subdued": {
+        "role": "neutral",
+        "displayName": "Slate Mist",
+        "canonical": "#F1F5F9",
+        "tonalRamp": ["oklch(15% 0.01 220)", "oklch(22% 0.01 220)", "oklch(30% 0.01 220)", "oklch(38% 0.01 220)", "oklch(48% 0.01 220)", "oklch(60% 0.01 220)", "oklch(76% 0.01 220)", "oklch(95% 0.008 220)"]
+      },
+      "sapphire-soft": {
+        "role": "secondary",
+        "displayName": "Pale Sapphire",
+        "canonical": "#EFF6FF",
+        "tonalRamp": ["oklch(15% 0.03 259)", "oklch(22% 0.04 259)", "oklch(30% 0.06 259)", "oklch(38% 0.07 259)", "oklch(48% 0.08 259)", "oklch(62% 0.09 259)", "oklch(78% 0.07 259)", "oklch(96% 0.02 259)"]
+      },
+      "sapphire-mid": {
+        "role": "secondary",
+        "displayName": "Sapphire Mist",
+        "canonical": "#DBEAFE",
+        "tonalRamp": ["oklch(15% 0.03 259)", "oklch(22% 0.05 259)", "oklch(30% 0.07 259)", "oklch(40% 0.09 259)", "oklch(51% 0.10 259)", "oklch(65% 0.11 259)", "oklch(80% 0.08 259)", "oklch(95% 0.025 259)"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blue Black",
+        "canonical": "#0F172A",
+        "tonalRamp": ["oklch(12% 0.02 250)", "oklch(18% 0.03 250)", "oklch(24% 0.03 250)", "oklch(31% 0.03 250)", "oklch(39% 0.03 250)", "oklch(50% 0.02 250)", "oklch(66% 0.02 250)", "oklch(92% 0.01 250)"]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Slate Body",
+        "canonical": "#334155",
+        "tonalRamp": ["oklch(15% 0.01 230)", "oklch(22% 0.015 230)", "oklch(30% 0.02 230)", "oklch(38% 0.02 230)", "oklch(48% 0.02 230)", "oklch(62% 0.02 230)", "oklch(78% 0.015 230)", "oklch(94% 0.008 230)"]
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Slate Secondary",
+        "canonical": "#475569",
+        "tonalRamp": ["oklch(15% 0.01 225)", "oklch(22% 0.015 225)", "oklch(30% 0.02 225)", "oklch(38% 0.02 225)", "oklch(48% 0.02 225)", "oklch(62% 0.02 225)", "oklch(78% 0.015 225)", "oklch(94% 0.008 225)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#64748B",
+        "tonalRamp": ["oklch(15% 0.01 225)", "oklch(22% 0.015 225)", "oklch(30% 0.02 225)", "oklch(38% 0.025 225)", "oklch(48% 0.025 225)", "oklch(62% 0.025 225)", "oklch(78% 0.02 225)", "oklch(94% 0.008 225)"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Slate Hairline",
+        "canonical": "#E2E8F0",
+        "tonalRamp": ["oklch(15% 0.01 220)", "oklch(22% 0.01 220)", "oklch(30% 0.01 220)", "oklch(38% 0.01 220)", "oklch(48% 0.01 220)", "oklch(62% 0.01 220)", "oklch(78% 0.01 220)", "oklch(94% 0.008 220)"]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Muted Crimson",
+        "canonical": "#B91C1C",
+        "tonalRamp": ["oklch(15% 0.04 22)", "oklch(22% 0.07 22)", "oklch(30% 0.10 22)", "oklch(38% 0.13 22)", "oklch(47% 0.16 22)", "oklch(59% 0.17 22)", "oklch(75% 0.12 22)", "oklch(93% 0.04 22)"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Note titles and the primary writing context." },
+      "headline": { "displayName": "Headline", "purpose": "Page headings and selected calendar dates." },
+      "title": { "displayName": "Title", "purpose": "Section headings and nearby modal-title hierarchy." },
+      "body": { "displayName": "Body", "purpose": "Controls, records, forms and general interface copy." },
+      "label": { "displayName": "Label", "purpose": "Compact metadata and uppercase utility labels." }
+    },
+    "shadows": [
+      { "name": "card-ambient", "value": "0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px -1px rgba(15, 23, 42, 0.03)", "purpose": "Quiet separation of white task surfaces from the canvas." },
+      { "name": "modal-float", "value": "0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 8px 20px -8px rgba(15, 23, 42, 0.16)", "purpose": "Protected dialog and bottom-sheet hierarchy." },
+      { "name": "toast-float", "value": "0 12px 28px -8px rgba(15, 23, 42, 0.2)", "purpose": "Transient feedback above application content." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "160ms ease-out", "purpose": "Color, border, background and transform state transitions." },
+      { "name": "press-feedback", "value": "scale(0.98)", "purpose": "Immediate tactile confirmation on primary controls." },
+      { "name": "focus-transition", "value": "160ms ease-out", "purpose": "Field border and soft focus-ring changes." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "max-width: 1023px" },
+      { "name": "desktop", "value": "min-width: 1024px" },
+      { "name": "bottom-sheet", "value": "max-width: 639px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main committed action in a task flow.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Registrar tiempo</button>",
+      "css": ".ds-btn-primary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;padding:10px 16px;background:var(--color-sapphire-700,#1E3A8A);color:var(--color-surface,#fff);font-family:var(--font-sans,sans-serif);font-size:14px;font-weight:600;transition:background-color 160ms ease-out,transform 160ms ease-out}.ds-btn-primary:hover{background:var(--color-sapphire-900,#172554)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quieter supporting action with a visible boundary.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Hoy</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;border:1px solid var(--color-line,#E2E8F0);border-radius:12px;padding:10px 16px;background:var(--color-surface,#fff);color:var(--color-sapphire-700,#1E3A8A);font-family:var(--font-sans,sans-serif);font-size:14px;font-weight:600;transition:background-color 160ms ease-out,transform 160ms ease-out}.ds-btn-secondary:hover{background:var(--color-surface-subdued,#F1F5F9)}.ds-btn-secondary:active{transform:scale(.98)}.ds-btn-secondary:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled search input with integrated icon and focus treatment.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/></svg><span class=\"ds-sr-only\">Buscar notas</span><input type=\"search\" placeholder=\"Buscar notas\"/></label>",
+      "css": ".ds-search{display:flex;min-height:48px;align-items:center;gap:8px;border:1px solid var(--color-line,#E2E8F0);border-radius:10px;padding:0 13px;background:var(--color-surface,#fff);color:var(--color-muted,#64748B);font-family:var(--font-sans,sans-serif);transition:border-color 160ms ease-out,box-shadow 160ms ease-out}.ds-search:focus-within{border-color:var(--color-sapphire-500,#2563EB);box-shadow:0 0 0 3px rgba(37,99,235,.12)}.ds-search input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--color-ink,#0F172A);font:inherit;font-size:14px}.ds-search input::placeholder{color:var(--color-muted,#64748B)}.ds-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}"
+    },
+    {
+      "name": "Selected Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A pill filter whose selected state uses fill and pressed semantics.",
+      "html": "<button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\">Todas <span>0</span></button>",
+      "css": ".ds-chip{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:7px;border:1px solid var(--color-sapphire-700,#1E3A8A);border-radius:999px;padding:9px 14px;background:var(--color-sapphire-700,#1E3A8A);color:var(--color-surface,#fff);font-family:var(--font-sans,sans-serif);font-size:13px;font-weight:600;white-space:nowrap;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-chip span{display:inline-grid;min-width:20px;height:20px;place-items:center;border-radius:999px;background:rgba(255,255,255,.16);font-size:11px;font-variant-numeric:tabular-nums}.ds-chip[aria-pressed=\"false\"]{border-color:var(--color-line,#E2E8F0);background:var(--color-surface,#fff);color:var(--color-text-tertiary,#475569)}.ds-chip[aria-pressed=\"false\"] span{background:var(--color-surface-subdued,#F1F5F9)}.ds-chip:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}"
+    },
+    {
+      "name": "Task Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The standard white task container with quiet ambient elevation.",
+      "html": "<article class=\"ds-card\"><h3>Visitas de hoy</h3><p>No hay citas para este día.</p></article>",
+      "css": ".ds-card{border:1px solid var(--color-line,#E2E8F0);border-radius:16px;padding:16px;background:var(--color-surface,#fff);color:var(--color-ink,#0F172A);box-shadow:0 1px 3px rgba(15,23,42,.03),0 1px 2px -1px rgba(15,23,42,.03);font-family:var(--font-sans,sans-serif)}.ds-card h3{margin:0;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.01em}.ds-card p{margin:8px 0 0;color:var(--color-muted,#64748B);font-size:14px;line-height:20px}"
+    },
+    {
+      "name": "Active Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "A sidebar destination with icon, active fill and current-page semantics.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navegación principal\"><a class=\"ds-nav-item ds-nav-item-active\" href=\"#calendario\" aria-current=\"page\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v3M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18M8 13h.01M12 13h.01M16 13h.01\"/></svg><span>Calendario</span></a></nav>",
+      "css": ".ds-nav{display:grid;gap:6px}.ds-nav-item{display:flex;min-height:48px;align-items:center;gap:12px;border-radius:12px;padding:11px 14px;color:var(--color-text-tertiary,#475569);font-family:var(--font-sans,sans-serif);font-size:14px;font-weight:600;text-decoration:none;transition:color 160ms ease-out,background-color 160ms ease-out}.ds-nav-item:hover{background:var(--color-canvas,#F8FAFC);color:var(--color-sapphire-700,#1E3A8A)}.ds-nav-item-active{background:var(--color-sapphire-soft,#EFF6FF);color:var(--color-sapphire-700,#1E3A8A)}.ds-nav-item:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}"
+    },
+    {
+      "name": "Dialog Panel",
+      "kind": "custom",
+      "refersTo": "modal",
+      "description": "A centered protected-focus surface for short, deliberate workflows.",
+      "html": "<section class=\"ds-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ds-modal-title\"><header><h2 id=\"ds-modal-title\">Registrar tiempo</h2><button type=\"button\" aria-label=\"Cerrar\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg></button></header><div class=\"ds-modal-body\"><p>Horas y minutos de este día.</p></div></section>",
+      "css": ".ds-modal{width:min(100%,520px);overflow:hidden;border:0;border-radius:24px;background:var(--color-surface,#fff);color:var(--color-ink,#0F172A);box-shadow:0 24px 60px -12px rgba(15,23,42,.28),0 8px 20px -8px rgba(15,23,42,.16);font-family:var(--font-sans,sans-serif)}.ds-modal header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px 12px}.ds-modal h2{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em}.ds-modal button{display:grid;width:44px;height:44px;flex:none;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--color-sapphire-700,#1E3A8A)}.ds-modal button:hover{background:var(--color-surface-subdued,#F1F5F9)}.ds-modal button:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}.ds-modal-body{max-height:65vh;overflow-y:auto;padding:8px 20px 20px}.ds-modal-body p{margin:0;color:var(--color-muted,#64748B);font-size:14px;line-height:20px}"
+    },
+    {
+      "name": "Daily Time Summary",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The signature sapphire daily instrument that leads the Agenda de hoy surface.",
+      "html": "<section class=\"ds-time-card\"><div class=\"ds-time-top\"><span>Tiempo registrado</span><span class=\"ds-time-status\">Sin registro</span></div><strong class=\"ds-time-value\">0m</strong><p>Añade las horas y minutos de este día.</p><button type=\"button\">Registrar tiempo</button></section>",
+      "css": ".ds-time-card{border-radius:16px;padding:22px;background:var(--color-sapphire-700,#1E3A8A);color:var(--color-surface,#fff);font-family:var(--font-sans,sans-serif)}.ds-time-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600}.ds-time-status{border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.12);font-size:11px}.ds-time-value{display:block;margin-top:14px;font-size:52px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ds-time-card p{margin:10px 0 20px;color:#DBEAFE;font-size:13px;line-height:19px}.ds-time-card button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--color-surface,#fff);color:var(--color-sapphire-700,#1E3A8A);font:inherit;font-size:14px;font-weight:600;transition:transform 160ms ease-out}.ds-time-card button:hover{background:var(--color-sapphire-soft,#EFF6FF)}.ds-time-card button:active{transform:scale(.98)}.ds-time-card button:focus-visible{outline:3px solid #93C5FD;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Daily Instrument",
+    "overview": "JW Tools applies Sapphire Precision as a calm working instrument rather than a dashboard. Deep sapphire marks intent, white surfaces isolate each task, and fine slate boundaries keep dense records orderly without making the interface feel heavy. The visual language is mobile-first, dependable and quietly confident.\n\nInter supplies a single, self-hosted voice across navigation, forms, metrics and writing. Generous canvas space, compact metadata and tabular figures make the same system work for a quick daily entry and a long note. Empty states explain the next action without inventing people, activity or progress.",
+    "keyCharacteristics": [
+      "Mobile-first task flow with a fixed five-item bottom navigation.",
+      "Sapphire reserved for identity, primary actions and selected states.",
+      "White task surfaces on a cool canvas, separated by fine borders.",
+      "Restrained ambient elevation and immediate tactile feedback.",
+      "Lucide outline icons with consistent stroke and optical size.",
+      "Spanish copy, local dates, tabular measurements and 44 px touch targets."
+    ],
+    "rules": [
+      { "name": "The Sapphire Voice Rule", "body": "Sapphire identifies the current choice or the next committed action; it does not decorate every card or section.", "section": "colors" },
+      { "name": "The Measurement Rule", "body": "Hours, durations, counters and calendar data use tabular numerals so values align across rows and states.", "section": "typography" },
+      { "name": "The Touch Distance Rule", "body": "Interactive targets are at least 44 px in both dimensions; compact visual icons may sit inside a larger target.", "section": "layout" },
+      { "name": "The Quiet Elevation Rule", "body": "Resting content stays nearly flat. Stronger shadow is earned by overlay hierarchy, never by decoration.", "section": "elevation" },
+      { "name": "The Soft Rectangle Rule", "body": "Use rounded rectangles for task containers; reserve circular geometry for avatars, status markers, color swatches and genuinely pill-shaped controls.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do use sapphire for identity, the primary action and the current selection.",
+      "Do keep task surfaces white on the cool canvas with fine slate boundaries.",
+      "Do self-host Inter Variable and use tabular figures for measurements.",
+      "Do maintain at least 44 px touch targets, visible keyboard focus and safe-area clearance.",
+      "Do use complete empty, loading, error and success states.",
+      "Do preserve Spanish sentence case in formatted dates and months."
+    ],
+    "donts": [
+      "Don't fill empty screens with invented people, notes, activity or progress.",
+      "Don't use heavy shadows, gradient text, glass decoration or thick colored card borders.",
+      "Don't nest cards inside cards or turn every section into the same metric tile.",
+      "Don't rely on color alone to communicate selection, status or errors.",
+      "Don't move a detail panel into a sticky column that steals width from its list.",
+      "Don't imply cloud accounts, synchronization or online speech processing; data stays local and dictation capability depends on the browser."
+    ]
+  }
+}

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary-fixed": "#00201d", "on-secondary-fixed-variant": "#003ea8", "on-tertiary": "#ffffff", "on-tertiary-container": "#4ebdb0", "secondary-fixed-dim": "#b4c5ff", "on-primary": "#ffffff", "on-background": "#131b2e", "on-primary-fixed-variant": "#264191", "secondary-container": "#316bf3", "tertiary-fixed": "#89f5e7", "primary": "#00236f", "surface-container-lowest": "#ffffff", "tertiary-container": "#004942", "surface-bright": "#faf8ff", "on-surface": "#131b2e", "surface-container-highest": "#dae2fd", "error": "#ba1a1a", "on-secondary-fixed": "#00174b", "tertiary": "#00312c", "surface-tint": "#4059aa", "surface-container-low": "#f2f3ff", "on-secondary": "#ffffff", "inverse-on-surface": "#eef0ff", "error-container": "#ffdad6", "on-primary-fixed": "#00164e", "on-surface-variant": "#444651", "outline-variant": "#c5c5d3", "surface-container-high": "#e2e7ff", "on-primary-container": "#90a8ff", "inverse-surface": "#283044", "secondary-fixed": "#dbe1ff", "tertiary-fixed-dim": "#6bd8cb", "surface-container": "#eaedff", "outline": "#757682", "surface-variant": "#dae2fd", "surface-dim": "#d2d9f4", "surface": "#faf8ff", "inverse-primary": "#b6c4ff", "primary-fixed": "#dce1ff", "on-secondary-container": "#fefcff", "primary-container": "#1e3a8a", "primary-fixed-dim": "#b6c4ff", "background": "#faf8ff", "secondary": "#0051d5", "on-tertiary-fixed-variant": "#005049", "on-error-container": "#93000a", "on-error": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2rem", "space-lg": "1.5rem", "space-md": "1rem", "margin": "1rem" }, fontFamily: { "body-sm": ["Inter"], "headline-lg": ["Inter"], "label-sm": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "headline-xl": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "headline-sm": ["Inter"] }, fontSize: { "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.005em", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "600" }], "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }], "label-md": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "400" }], "headline-xl": ["32px", { lineHeight: "40px", letterSpacing: "-0.025em", fontWeight: "700" }], "headline-xl-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="JW Tools Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCSpjSqL_5-LMqAa7QzemLg5cQFU_DBr-K7eZyMADozVLu6WOjVP2fUMc9ngdZzfK4HxQTn1nBpEczsu4D6KagBobyOAD1ihnV8HVVfLG7xLOnRJM8r-MpPGmdV8IMetCBNsAVE5ZsNn8QriqnxXMENTL2kxhIENINU0y8r4A37V5ZiBnSmiQO-m-j7HcteuhTeJxdcfZ9dIy9jNFPWunkWu5lDjjfOwBYWHaMM6A"/><div class="flex flex-col"><span class="font-label-sm text-on-surface-variant leading-none">JW Tools</span><span class="font-headline-sm text-on-surface leading-tight">Estudios</span></div></div><div class="flex items-center"><a class="w-11 h-11 flex items-center justify-center rounded-full hover:opacity-85 transition-opacity" data-path="perfil-ajustes" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz0Fi6NlQ6xj2zvMvUA1Fd5sxX6wVUhB1qPW85np9EnyRpsymTdYSKX0I7i5g6957LAtcaIYHy-kjXD15fAjtbtFelWaLgGBb1pA0V73BIDmuJucUqmaxmn6I_BjZNQJoU7gwBEjMqnDlwHC74Fno6Z_RwMIh4stSRGmAtBdZAdhI1wDPetHbl_mCH1yM2HZfOoxgjEuom1Wvm-VjgTlFnKGOTHX6LujP6TDeaOw"/></a></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-gutter space-y-space-md">
+<!-- Summary Metric Bento / Monthly Highlights -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">insights</span>
+<span class="font-label-md text-on-surface">Progreso del Mes</span>
+</div>
+<span class="font-label-sm text-secondary-container bg-surface-container-high px-2 py-0.5 rounded-full">Marzo 2025</span>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-1">
+<div class="bg-surface-container-low rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-primary-container leading-none">14</span>
+<span class="font-label-sm text-on-surface-variant mt-1 text-[11px] leading-tight">Sesiones</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-secondary leading-none">9</span>
+<span class="font-label-sm text-on-surface-variant mt-1 text-[11px] leading-tight">Lecciones</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-tertiary-container leading-none">18.5</span>
+<span class="font-label-sm text-on-surface-variant mt-1 text-[11px] leading-tight">Horas</span>
+</div>
+</div>
+</div>
+<!-- Header Section with Counter & Primary Action -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-baseline gap-2">
+<h1 class="font-headline-sm text-on-surface">Estudios Activos</h1>
+<span class="font-label-md text-secondary font-semibold bg-surface-container-high px-2 py-0.5 rounded-full" id="activeCounter">4</span>
+</div>
+<button aria-label="Agregar Nuevo Estudio" class="h-10 px-3.5 bg-primary-container text-on-primary rounded-xl font-label-md flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform" onclick="toggleModal('modal-nuevo')">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Nuevo Estudio</span>
+</button>
+</div>
+<!-- Cards List Container -->
+<div class="space-y-space-md" id="studiesList">
+<!-- Card 1: Marcos Delgado -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative study-card" data-student="Marcos Delgado">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container font-headline-sm shrink-0">
+            MD
+          </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-label-md text-on-surface truncate">Marcos Delgado</h2>
+<span class="font-label-sm text-tertiary-container bg-surface-container px-2 py-0.5 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+                Activo / Progresando
+              </span>
+</div>
+<p class="font-body-sm text-on-surface-variant mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">schedule</span>
+              Miércoles · 18:30 hrs
+            </p>
+</div>
+</div>
+<!-- 3-Dots Context Menu -->
+<div class="relative">
+<button aria-label="Opciones para Marcos Delgado" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" onclick="toggleMenu('menu-1')">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+<div class="hidden absolute right-0 top-9 w-48 bg-surface-container-lowest rounded-xl shadow-lg p-1.5 z-20 space-y-0.5" id="menu-1">
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2" onclick="toggleModal('modal-editar', 'Marcos Delgado')">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+              Editar detalles
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history</span>
+              Historial de lecciones
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+              Marcar pausado
+            </button>
+<div class="h-px bg-surface-container-high my-1"></div>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-error hover:bg-error-container/40 flex items-center gap-2" onclick="openDeleteDialog('Marcos Delgado')">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+              Quitar estudio
+            </button>
+</div>
+</div>
+</div>
+<!-- Publication Badge / Current Lesson -->
+<div class="mt-3 bg-surface-container-low rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[20px] shrink-0">book_2</span>
+<div class="truncate">
+<span class="font-label-sm text-on-surface-variant block truncate">Disfrute de la vida para siempre</span>
+<span class="font-label-md text-primary-container font-semibold">Lección 14, Párrafo 5</span>
+</div>
+</div>
+<div class="shrink-0 flex items-center pl-2">
+<span class="font-label-sm text-outline">Secc. 2</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-3.5 flex items-center gap-2">
+<button class="flex-1 h-10 bg-primary-container text-on-primary rounded-xl font-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Iniciar Sesión</span>
+</button>
+<button aria-label="Notas Marcos Delgado" class="h-10 px-3 bg-surface-container-high text-primary-container rounded-xl font-label-md flex items-center justify-center gap-1 hover:bg-surface-container-highest transition-colors" onclick="toggleModal('modal-notas', 'Marcos Delgado')">
+<span class="material-symbols-outlined text-[18px]">note_alt</span>
+<span class="hidden sm:inline">Notas</span>
+</button>
+<button aria-label="Eliminar a Marcos Delgado" class="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-container-high text-error hover:bg-error-container/50 transition-colors" onclick="openDeleteDialog('Marcos Delgado')">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</article>
+<!-- Card 2: Lucía Fernández -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative study-card" data-student="Lucía Fernández">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container font-headline-sm shrink-0">
+            LF
+          </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-label-md text-on-surface truncate">Lucía Fernández</h2>
+<span class="font-label-sm text-tertiary-container bg-surface-container px-2 py-0.5 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+                Constante
+              </span>
+</div>
+<p class="font-body-sm text-on-surface-variant mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">schedule</span>
+              Sábados · 11:00 hrs
+            </p>
+</div>
+</div>
+<!-- 3-Dots Context Menu -->
+<div class="relative">
+<button aria-label="Opciones para Lucía Fernández" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" onclick="toggleMenu('menu-2')">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+<div class="hidden absolute right-0 top-9 w-48 bg-surface-container-lowest rounded-xl shadow-lg p-1.5 z-20 space-y-0.5" id="menu-2">
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2" onclick="toggleModal('modal-editar', 'Lucía Fernández')">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+              Editar detalles
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history</span>
+              Historial de lecciones
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+              Marcar pausado
+            </button>
+<div class="h-px bg-surface-container-high my-1"></div>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-error hover:bg-error-container/40 flex items-center gap-2" onclick="openDeleteDialog('Lucía Fernández')">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+              Quitar estudio
+            </button>
+</div>
+</div>
+</div>
+<!-- Publication Badge -->
+<div class="mt-3 bg-surface-container-low rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[20px] shrink-0">book_2</span>
+<div class="truncate">
+<span class="font-label-sm text-on-surface-variant block truncate">Disfrute de la vida para siempre</span>
+<span class="font-label-md text-primary-container font-semibold">Lección 08</span>
+</div>
+</div>
+<span class="font-label-sm text-outline shrink-0 pl-2">Secc. 1</span>
+</div>
+<!-- Action Buttons -->
+<div class="mt-3.5 flex items-center gap-2">
+<button class="flex-1 h-10 bg-primary-container text-on-primary rounded-xl font-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Iniciar Sesión</span>
+</button>
+<button aria-label="Notas Lucía Fernández" class="h-10 px-3 bg-surface-container-high text-primary-container rounded-xl font-label-md flex items-center justify-center gap-1 hover:bg-surface-container-highest transition-colors" onclick="toggleModal('modal-notas', 'Lucía Fernández')">
+<span class="material-symbols-outlined text-[18px]">note_alt</span>
+<span class="hidden sm:inline">Notas</span>
+</button>
+<button aria-label="Eliminar a Lucía Fernández" class="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-container-high text-error hover:bg-error-container/50 transition-colors" onclick="openDeleteDialog('Lucía Fernández')">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</article>
+<!-- Card 3: Daniel Gómez y Familia -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative study-card" data-student="Daniel Gómez y Familia">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container font-headline-sm shrink-0">
+            DG
+          </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-label-md text-on-surface truncate">Daniel Gómez y Familia</h2>
+<span class="font-label-sm text-tertiary-container bg-surface-container px-2 py-0.5 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                Familiar
+              </span>
+</div>
+<p class="font-body-sm text-on-surface-variant mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">schedule</span>
+              Jueves · 19:00 hrs
+            </p>
+</div>
+</div>
+<!-- 3-Dots Context Menu -->
+<div class="relative">
+<button aria-label="Opciones para Daniel Gómez" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" onclick="toggleMenu('menu-3')">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+<div class="hidden absolute right-0 top-9 w-48 bg-surface-container-lowest rounded-xl shadow-lg p-1.5 z-20 space-y-0.5" id="menu-3">
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2" onclick="toggleModal('modal-editar', 'Daniel Gómez y Familia')">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+              Editar detalles
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history</span>
+              Historial de lecciones
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+              Marcar pausado
+            </button>
+<div class="h-px bg-surface-container-high my-1"></div>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-error hover:bg-error-container/40 flex items-center gap-2" onclick="openDeleteDialog('Daniel Gómez y Familia')">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+              Quitar estudio
+            </button>
+</div>
+</div>
+</div>
+<!-- Publication Badge -->
+<div class="mt-3 bg-surface-container-low rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[20px] shrink-0">menu_book</span>
+<div class="truncate">
+<span class="font-label-sm text-on-surface-variant block truncate">Buenas Noticias de Dios</span>
+<span class="font-label-md text-primary-container font-semibold">Lección 3</span>
+</div>
+</div>
+<span class="font-label-sm text-outline shrink-0 pl-2">Folleto</span>
+</div>
+<!-- Action Buttons -->
+<div class="mt-3.5 flex items-center gap-2">
+<button class="flex-1 h-10 bg-primary-container text-on-primary rounded-xl font-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Iniciar Sesión</span>
+</button>
+<button aria-label="Notas Daniel Gómez" class="h-10 px-3 bg-surface-container-high text-primary-container rounded-xl font-label-md flex items-center justify-center gap-1 hover:bg-surface-container-highest transition-colors" onclick="toggleModal('modal-notas', 'Daniel Gómez y Familia')">
+<span class="material-symbols-outlined text-[18px]">note_alt</span>
+<span class="hidden sm:inline">Notas</span>
+</button>
+<button aria-label="Eliminar a Daniel Gómez" class="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-container-high text-error hover:bg-error-container/50 transition-colors" onclick="openDeleteDialog('Daniel Gómez y Familia')">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</article>
+<!-- Card 4: Sofía Valenzuela -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative study-card" data-student="Sofía Valenzuela">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container font-headline-sm shrink-0">
+            SV
+          </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-label-md text-on-surface truncate">Sofía Valenzuela</h2>
+<span class="font-label-sm text-tertiary-container bg-surface-container px-2 py-0.5 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+                Activo
+              </span>
+</div>
+<p class="font-body-sm text-on-surface-variant mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">schedule</span>
+              Domingos · 16:30 hrs
+            </p>
+</div>
+</div>
+<!-- 3-Dots Context Menu -->
+<div class="relative">
+<button aria-label="Opciones para Sofía Valenzuela" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" onclick="toggleMenu('menu-4')">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+<div class="hidden absolute right-0 top-9 w-48 bg-surface-container-lowest rounded-xl shadow-lg p-1.5 z-20 space-y-0.5" id="menu-4">
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2" onclick="toggleModal('modal-editar', 'Sofía Valenzuela')">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+              Editar detalles
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history</span>
+              Historial de lecciones
+            </button>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-on-surface hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+              Marcar pausado
+            </button>
+<div class="h-px bg-surface-container-high my-1"></div>
+<button class="w-full text-left px-3 py-2 rounded-lg font-body-md text-error hover:bg-error-container/40 flex items-center gap-2" onclick="openDeleteDialog('Sofía Valenzuela')">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+              Quitar estudio
+            </button>
+</div>
+</div>
+</div>
+<!-- Publication Badge -->
+<div class="mt-3 bg-surface-container-low rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[20px] shrink-0">book_2</span>
+<div class="truncate">
+<span class="font-label-sm text-on-surface-variant block truncate">Disfrute de la vida para siempre</span>
+<span class="font-label-md text-primary-container font-semibold">Lección 22</span>
+</div>
+</div>
+<span class="font-label-sm text-outline shrink-0 pl-2">Secc. 2</span>
+</div>
+<!-- Action Buttons -->
+<div class="mt-3.5 flex items-center gap-2">
+<button class="flex-1 h-10 bg-primary-container text-on-primary rounded-xl font-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Iniciar Sesión</span>
+</button>
+<button aria-label="Notas Sofía Valenzuela" class="h-10 px-3 bg-surface-container-high text-primary-container rounded-xl font-label-md flex items-center justify-center gap-1 hover:bg-surface-container-highest transition-colors" onclick="toggleModal('modal-notas', 'Sofía Valenzuela')">
+<span class="material-symbols-outlined text-[18px]">note_alt</span>
+<span class="hidden sm:inline">Notas</span>
+</button>
+<button aria-label="Eliminar a Sofía Valenzuela" class="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-container-high text-error hover:bg-error-container/50 transition-colors" onclick="openDeleteDialog('Sofía Valenzuela')">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Subtle Guidance Card -->
+<div class="bg-surface-container rounded-xl p-space-md flex items-start gap-3 mt-1">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5">tips_and_updates</span>
+<div class="text-on-surface-variant font-body-sm leading-relaxed">
+      Recuerda sincronizar tus notas después de cada sesión para que tu informe mensual de predicación se actualice automáticamente.
+    </div>
+</div>
+<!-- Confirmation Modal for Removing Study -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/40 backdrop-blur-xs" id="modal-eliminar">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-xl p-space-lg shadow-xl space-y-space-md animate-in fade-in zoom-in-95 duration-150">
+<div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined text-[24px]">delete_sweep</span>
+</div>
+<div class="text-center space-y-1">
+<h3 class="font-headline-sm text-on-surface">¿Quitar estudio bíblico?</h3>
+<p class="font-body-md text-on-surface-variant">
+          Estás por remover el registro de <span class="font-semibold text-on-surface" id="deleteTargetName"></span>. Podrás archivarlo o consultarlo en el historial.
+        </p>
+</div>
+<div class="flex gap-2.5 pt-1">
+<button class="flex-1 h-11 bg-surface-container-high text-on-surface rounded-xl font-label-md active:scale-95 transition-transform" onclick="closeModal('modal-eliminar')">
+          Cancelar
+        </button>
+<button class="flex-1 h-11 bg-error text-on-error rounded-xl font-label-md active:scale-95 transition-transform" onclick="confirmDelete()">
+          Sí, quitar
+        </button>
+</div>
+</div>
+</div>
+<!-- New Study Modal (Minimal Bottom Sheet / Dialog) -->
+<div class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-on-background/40 backdrop-blur-xs" id="modal-nuevo">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-2xl sm:rounded-xl p-space-lg shadow-xl space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[22px]">person_add</span>
+<h3 class="font-headline-sm text-on-surface">Nuevo Estudio Bíblico</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeModal('modal-nuevo')">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-3 font-body-md">
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1">Nombre Completo</label>
+<input class="w-full h-11 px-3 bg-surface-container-low text-on-surface rounded-xl outline-none focus:bg-surface-container focus:ring-1 focus:ring-primary-container" placeholder="Ej. Carlos Mendoza" type="text"/>
+</div>
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1">Publicación de Estudio</label>
+<select class="w-full h-11 px-3 bg-surface-container-low text-on-surface rounded-xl outline-none">
+<option>Disfrute de la vida para siempre</option>
+<option>Buenas Noticias de parte de Dios</option>
+<option>Continúe en el amor de Dios</option>
+<option>Otra publicación...</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1">Día Habitual</label>
+<select class="w-full h-11 px-3 bg-surface-container-low text-on-surface rounded-xl outline-none">
+<option>Lunes</option>
+<option>Martes</option>
+<option>Miércoles</option>
+<option>Jueves</option>
+<option>Viernes</option>
+<option>Sábado</option>
+<option>Domingo</option>
+</select>
+</div>
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1">Hora Estimada</label>
+<input class="w-full h-11 px-3 bg-surface-container-low text-on-surface rounded-xl outline-none" type="time" value="18:00"/>
+</div>
+</div>
+</div>
+<div class="flex gap-2.5 pt-2">
+<button class="flex-1 h-11 bg-surface-container-high text-on-surface rounded-xl font-label-md" onclick="closeModal('modal-nuevo')">
+          Cancelar
+        </button>
+<button class="flex-1 h-11 bg-primary-container text-on-primary rounded-xl font-label-md" onclick="closeModal('modal-nuevo')">
+          Guardar Estudio
+        </button>
+</div>
+</div>
+</div>
+<!-- Notes / Attendance Preview Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/40 backdrop-blur-xs" id="modal-notas">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-xl p-space-lg shadow-xl space-y-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary">edit_note</span>
+          Notas de Estudio
+        </h3>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeModal('modal-notas')">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-on-surface-variant" id="notesTargetName"></p>
+<textarea class="w-full p-3 bg-surface-container-low text-on-surface rounded-xl outline-none text-body-md font-body-md" placeholder="Añade puntos pendientes, textos para la próxima visita, o preguntas surgidas..." rows="4"></textarea>
+<div class="flex justify-end gap-2">
+<button class="px-4 h-10 bg-primary-container text-on-primary rounded-xl font-label-md" onclick="closeModal('modal-notas')">
+          Guardar Nota
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let targetStudyName = '';
+
+  function toggleMenu(menuId) {
+    const target = document.getElementById(menuId);
+    const allMenus = document.querySelectorAll('[id^="menu-"]');
+    allMenus.forEach(m => {
+      if (m.id !== menuId) m.classList.add('hidden');
+    });
+    if (target) {
+      target.classList.toggle('hidden');
+    }
+  }
+
+  // Close menus on outside tap
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[id^="menu-"]') && !e.target.closest('button[onclick*="toggleMenu"]')) {
+      document.querySelectorAll('[id^="menu-"]').forEach(m => m.classList.add('hidden'));
+    }
+  });
+
+  function toggleModal(modalId, name = '') {
+    const m = document.getElementById(modalId);
+    if (!m) return;
+    m.classList.remove('hidden');
+    if (name && modalId === 'modal-notas') {
+      const el = document.getElementById('notesTargetName');
+      if (el) el.textContent = 'Anotaciones para: ' + name;
+    }
+  }
+
+  function closeModal(modalId) {
+    const m = document.getElementById(modalId);
+    if (m) m.classList.add('hidden');
+  }
+
+  function openDeleteDialog(name) {
+    targetStudyName = name;
+    const nameSpan = document.getElementById('deleteTargetName');
+    if (nameSpan) nameSpan.textContent = name;
+    
+    // Close any open popover menu
+    document.querySelectorAll('[id^="menu-"]').forEach(m => m.classList.add('hidden'));
+    
+    const modal = document.getElementById('modal-eliminar');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function confirmDelete() {
+    if (!targetStudyName) return;
+    const cards = document.querySelectorAll('.study-card');
+    cards.forEach(card => {
+      if (card.getAttribute('data-student') === targetStudyName) {
+        card.style.transition = 'all 0.25s ease-out';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          card.remove();
+          updateCounter();
+        }, 250);
+      }
+    });
+    closeModal('modal-eliminar');
+  }
+
+  function updateCounter() {
+    const remaining = document.querySelectorAll('.study-card').length;
+    const counterEl = document.getElementById('activeCounter');
+    if (counterEl) {
+      counterEl.textContent = remaining;
+    }
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-1px_10px_rgba(0,0,0,0.04)]" data-active-classes="text-primary-container font-semibold [&_span.material-symbols-outlined]:text-primary-container [&_span.indicator]:w-4 [&_span.indicator]:opacity-100"><div class="h-16 px-space-xs flex items-center justify-around"><a class="group flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant transition-colors" data-path="calendario" href="#"><span class="material-symbols-outlined text-[22px] transition-colors">calendar_month</span><span class="font-label-sm text-center leading-none mt-1 transition-colors">Calendario</span><span class="indicator w-0 h-0.5 bg-primary-container rounded-full opacity-0 transition-all duration-200 mt-0.5"></span></a><a class="group flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant transition-colors" data-path="revisitas" href="#"><span class="material-symbols-outlined text-[22px] transition-colors">group</span><span class="font-label-sm text-center leading-none mt-1 transition-colors">Revisitas</span><span class="indicator w-0 h-0.5 bg-primary-container rounded-full opacity-0 transition-all duration-200 mt-0.5"></span></a><a aria-current="page" class="group flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 transition-colors text-primary-container font-semibold [&_span.material-symbols-outlined]:text-primary-container [&_span.indicator]:w-4 [&_span.indicator]:opacity-100" data-path="estudios" href="#"><span class="material-symbols-outlined text-[22px] transition-colors">menu_book</span><span class="font-label-sm text-center leading-none mt-1 transition-colors">Estudios</span><span class="indicator w-0 h-0.5 bg-primary-container rounded-full opacity-0 transition-all duration-200 mt-0.5"></span></a><a class="group flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant transition-colors" data-path="mapa" href="#"><span class="material-symbols-outlined text-[22px] transition-colors">location_on</span><span class="font-label-sm text-center leading-none mt-1 transition-colors">Mapa</span><span class="indicator w-0 h-0.5 bg-primary-container rounded-full opacity-0 transition-all duration-200 mt-0.5"></span></a><a class="group flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant transition-colors" data-path="notas" href="#"><span class="material-symbols-outlined text-[22px] transition-colors">edit_note</span><span class="font-label-sm text-center leading-none mt-1 transition-colors">Notas</span><span class="indicator w-0 h-0.5 bg-primary-container rounded-full opacity-0 transition-all duration-200 mt-0.5"></span></a></div></nav></body></html>
