@@ -1,0 +1,345 @@
+@import "tailwindcss";
+@source "./**/*.svelte";
+@source "./**/*.ts";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-sapphire-50: #eff6ff;
+  --color-sapphire-100: #dbeafe;
+  --color-sapphire-500: #2563eb;
+  --color-sapphire-700: #1e3a8a;
+  --color-sapphire-900: #172554;
+  --color-mint-500: #0d9488;
+  --color-mint-700: #0f766e;
+  --color-canvas: #f8fafc;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: #f8fafc;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+a,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+::selection {
+  color: #172554;
+  background: #dbeafe;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.3);
+  outline-offset: 3px;
+}
+
+input,
+textarea,
+select {
+  accent-color: #1e3a8a;
+}
+
+[contenteditable="true"] {
+  caret-color: #2563eb;
+}
+
+[contenteditable="true"]:focus {
+  outline: none;
+}
+
+@layer components {
+  .app-content {
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding: 20px 16px calc(112px + var(--safe-bottom));
+  }
+
+  .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  }
+
+  .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    color: #fff;
+    background: #1e3a8a;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #172554;
+  }
+
+  .btn-secondary {
+    color: #1e3a8a;
+    border-color: #e2e8f0;
+    background: #fff;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  .btn-soft {
+    color: #1e3a8a;
+    background: #eff6ff;
+  }
+
+  .btn-soft:hover:not(:disabled) {
+    background: #dbeafe;
+  }
+
+  .btn-danger {
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fff;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #fef2f2;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #1e3a8a;
+    background: transparent;
+    transition: background-color 160ms ease-out, transform 160ms ease-out;
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: #0f172a;
+    background: #fff;
+    font-size: 14px;
+    line-height: 22px;
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  .field::placeholder {
+    color: #64748b;
+    opacity: 1;
+  }
+
+  .field:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  textarea.field {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+
+  .chip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 9px 14px;
+    color: #475569;
+    background: #fff;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+
+  .chip[aria-pressed="true"],
+  .chip.active {
+    color: #fff;
+    border-color: #1e3a8a;
+    background: #1e3a8a;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-blue {
+    color: #1d4ed8;
+    background: #eff6ff;
+  }
+
+  .badge-mint {
+    color: #0f766e;
+    background: #f0fdfa;
+  }
+
+  .badge-slate {
+    color: #475569;
+    background: #f1f5f9;
+  }
+
+  .badge-amber {
+    color: #92400e;
+    background: #fffbeb;
+  }
+
+  .page-heading {
+    margin: 0;
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .page-subtitle {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .section-heading {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .muted {
+    color: #64748b;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scroll-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 16px 4px;
+    margin: 0 -16px;
+    scrollbar-width: none;
+  }
+
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-content {
+    padding: 32px 32px 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

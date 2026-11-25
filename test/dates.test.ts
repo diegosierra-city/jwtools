@@ -1,0 +1,54 @@
+import { describe, expect, test } from 'bun:test';
+import { addDays, formatLongDate, formatMonthYear, formatShortDate, fromDateKey, getMonthGrid, getWeekDays, initials, minutesToLabel, startOfWeek, toDateKey, totalMinutes } from '../src/lib/dates';
+
+describe('local calendar dates', () => {
+  test('uses the local calendar day instead of a UTC shift', () => {
+    const date = new Date(2026, 10, 24, 23, 30);
+    expect(toDateKey(date)).toBe('2026-11-24');
+    expect(toDateKey(fromDateKey('2026-11-24'))).toBe('2026-11-24');
+  });
+
+  test('starts weeks on Monday, including Sundays', () => {
+    expect(toDateKey(startOfWeek(new Date(2026, 10, 24)))).toBe('2026-11-23');
+    expect(getWeekDays(new Date(2026, 10, 24)).map(toDateKey)).toEqual([
+      '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26',
+      '2026-11-27', '2026-11-28', '2026-11-29'
+    ]);
+  });
+
+  test('builds a fixed six-week month grid', () => {
+    const grid = getMonthGrid(new Date(2026, 10, 24));
+    expect(grid).toHaveLength(42);
+    expect(toDateKey(grid[0])).toBe('2026-10-26');
+    expect(toDateKey(grid[41])).toBe('2026-12-06');
+  });
+
+  test('crosses month and year boundaries', () => {
+    expect(toDateKey(addDays(new Date(2026, 11, 31), 1))).toBe('2027-01-01');
+  });
+
+  test('formats calendar keys and ISO timestamps without a UTC shift', () => {
+    expect(formatShortDate('2026-11-24')).toBe('24 nov');
+    expect(formatShortDate(new Date(2026, 10, 24, 23, 30).toISOString())).toBe('24 nov');
+  });
+
+  test('uses Spanish sentence case for dates and months', () => {
+    const date = new Date(2026, 10, 24);
+    expect(formatLongDate(date)).toBe('martes, 24 de noviembre');
+    expect(formatMonthYear(date)).toBe('noviembre de 2026');
+  });
+});
+
+describe('time and label helpers', () => {
+  test('adds hours and minutes and formats the total', () => {
+    expect(totalMinutes({ hours: 2, minutes: 30 })).toBe(150);
+    expect(minutesToLabel(150)).toBe('2h 30m');
+    expect(minutesToLabel(45)).toBe('45m');
+    expect(minutesToLabel(-10)).toBe('0m');
+  });
+
+  test('builds initials from the first two names', () => {
+    expect(initials('Carlos Mendoza')).toBe('CM');
+    expect(initials(' Lucía  Fernández Ramírez ')).toBe('LF');
+  });
+});

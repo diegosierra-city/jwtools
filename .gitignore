@@ -1,0 +1,14 @@
+node_modules/
+build/
+.svelte-kit/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.pem
+*.key
