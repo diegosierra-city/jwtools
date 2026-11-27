@@ -22,8 +22,6 @@
 
   let hours = $state(0);
   let minutes = $state(0);
-  let publications = $state(0);
-  let videos = $state(0);
   let note = $state('');
   let error = $state('');
   let saving = $state(false);
@@ -32,8 +30,6 @@
     if (!open) return;
     hours = existing?.hours ?? 0;
     minutes = existing?.minutes ?? 0;
-    publications = existing?.publications ?? 0;
-    videos = existing?.videos ?? 0;
     note = existing?.note ?? '';
     error = '';
     saving = false;
@@ -59,8 +55,8 @@
       date: dateKey,
       hours: clamp(hours, 0, 24),
       minutes: clamp(minutes, 0, 59),
-      publications: clamp(publications, 0, 999),
-      videos: clamp(videos, 0, 999),
+      publications: existing?.publications ?? 0,
+      videos: existing?.videos ?? 0,
       note: note.trim()
     };
     saving = true;
@@ -111,17 +107,6 @@
           <button type="button" aria-label="Añadir cinco minutos" onclick={() => (minutes = clamp(minutes + 5, 0, 59))}><Plus size={18} /></button>
         </div>
       </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3">
-      <label>
-        <span class="field-label">Publicaciones</span>
-        <input class="field tabular" type="number" min="0" max="999" bind:value={publications} />
-      </label>
-      <label>
-        <span class="field-label">Vídeos</span>
-        <input class="field tabular" type="number" min="0" max="999" bind:value={videos} />
-      </label>
     </div>
 
     <label>

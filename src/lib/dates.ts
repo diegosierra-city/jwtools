@@ -92,6 +92,15 @@ export function monthKey(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
 }
 
+export function expectedMonthMinutes(goalMinutes: number, monthDate: Date, today = new Date()) {
+  const year = monthDate.getFullYear();
+  const month = monthDate.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthDifference = (today.getFullYear() - year) * 12 + today.getMonth() - month;
+  const elapsedDays = monthDifference < 0 ? 0 : monthDifference > 0 ? daysInMonth : today.getDate();
+  return Math.round(goalMinutes * elapsedDays / daysInMonth);
+}
+
 export function initials(name: string) {
   return name
     .trim()

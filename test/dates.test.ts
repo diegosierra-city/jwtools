@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { addDays, formatLongDate, formatMonthYear, formatShortDate, fromDateKey, getMonthGrid, getWeekDays, initials, minutesToLabel, startOfWeek, toDateKey, totalMinutes } from '../src/lib/dates';
+import { addDays, expectedMonthMinutes, formatLongDate, formatMonthYear, formatShortDate, fromDateKey, getMonthGrid, getWeekDays, initials, minutesToLabel, startOfWeek, toDateKey, totalMinutes } from '../src/lib/dates';
 
 describe('local calendar dates', () => {
   test('uses the local calendar day instead of a UTC shift', () => {
@@ -45,6 +45,17 @@ describe('time and label helpers', () => {
     expect(minutesToLabel(150)).toBe('2h 30m');
     expect(minutesToLabel(45)).toBe('45m');
     expect(minutesToLabel(-10)).toBe('0m');
+  });
+
+  test('prorates the monthly goal through the current, past, and future months', () => {
+    const today = new Date(2026, 10, 26);
+    expect(expectedMonthMinutes(3000, new Date(2026, 10, 1), today)).toBe(2600);
+    expect(expectedMonthMinutes(3000, new Date(2026, 9, 1), today)).toBe(3000);
+    expect(expectedMonthMinutes(3000, new Date(2026, 11, 1), today)).toBe(0);
+  });
+
+  test('uses the actual day count for leap-year months', () => {
+    expect(expectedMonthMinutes(3000, new Date(2028, 1, 1), new Date(2028, 1, 28))).toBe(2897);
   });
 
   test('builds initials from the first two names', () => {
