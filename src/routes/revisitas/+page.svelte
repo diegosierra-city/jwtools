@@ -1,6 +1,7 @@
 <script lang="ts">
   import { BookOpenText, CalendarClock, Check, Clock3, MapPin, NotebookPen, Phone, Plus, Search, Trash2, UserRoundPlus, X } from '@lucide/svelte';
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { untrack } from 'svelte';
   import { page } from '$app/state';
   import { db, deleteRevisit, listRevisits, makeId, saveRevisit } from '../../lib/db';
@@ -59,7 +60,7 @@
       const person = revisits.find((revisit) => revisit.id === personId);
       if (!person) return;
       openEditor(person);
-      void goto('/revisitas', { replaceState: true });
+      void goto(resolve('/revisitas'), { replaceState: true });
     });
   });
 
@@ -274,7 +275,7 @@
           <footer class="person-actions">
             <div class="utility-actions">
               {#if revisit.phone}<a class="icon-btn" href={`tel:${revisit.phone}`} aria-label={`Llamar a ${revisit.name}`}><Phone size={18} /></a>{:else}<button class="icon-btn" type="button" disabled aria-label="Sin teléfono"><Phone size={18} /></button>{/if}
-              <a class="icon-btn" href={`/mapa?person=${revisit.id}`} aria-label={`Ver ${revisit.name} en el mapa`}><MapPin size={18} /></a>
+              <a class="icon-btn" href={resolve(`/mapa?person=${revisit.id}`)} aria-label={`Ver ${revisit.name} en el mapa`}><MapPin size={18} /></a>
               <button class="icon-btn" type="button" aria-label={`Editar notas de ${revisit.name}`} onclick={() => openEditor(revisit)}><NotebookPen size={18} /></button>
             </div>
             <button class="btn btn-primary" type="button" onclick={() => openVisit(revisit)}><Check size={17} />Registrar visita</button>

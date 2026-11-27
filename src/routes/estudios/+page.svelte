@@ -1,6 +1,7 @@
 <script lang="ts">
   import { BookOpen, BookOpenCheck, CalendarClock, Clock3, GraduationCap, Pencil, Play, Plus, Search, Trash2, UserRoundPlus, X } from '@lucide/svelte';
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { untrack } from 'svelte';
   import { page } from '$app/state';
   import { deleteStudy, listStudies, listStudySessions, makeId, saveStudy, saveStudySession } from '../../lib/db';
@@ -48,7 +49,7 @@
       const study = studies.find((item) => item.id === personId);
       if (!study) return;
       openEditor(study);
-      void goto('/estudios', { replaceState: true });
+      void goto(resolve('/estudios'), { replaceState: true });
     });
   });
 

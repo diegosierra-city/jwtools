@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BookOpen, CalendarDays, MapPinned, NotebookPen, UsersRound } from '@lucide/svelte';
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
 
   let { variant = 'bottom' }: { variant?: 'side' | 'bottom' } = $props();
@@ -10,16 +11,18 @@
     { href: '/estudios', label: 'Estudios', icon: BookOpen, matches: ['/estudios'] },
     { href: '/mapa', label: 'Mapa', icon: MapPinned, matches: ['/mapa'] },
     { href: '/notas', label: 'Notas', icon: NotebookPen, matches: ['/notas'] }
-  ];
+  ] as const;
 
-  function isActive(path: string, matches: string[]) {
-    return matches.some((match) => match === '/' ? path === '/' : path.startsWith(match));
+  const routePath = $derived(page.url.pathname.slice(resolve('/').length - 1) || '/');
+
+  function isActive(matches: readonly string[]) {
+    return matches.some((match) => match === '/' ? routePath === '/' : routePath.startsWith(match));
   }
 </script>
 
 {#if variant === 'side'}
   <aside class="side-nav" aria-label="Navegación principal">
-    <a class="brand" href="/" aria-label="JW Tools, agenda de hoy">
+    <a class="brand" href={resolve('/')} aria-label="JW Tools, agenda de hoy">
       <span class="brand-mark">JW</span>
       <span>
         <strong>JW Tools</strong>
@@ -28,7 +31,7 @@
     </a>
     <nav>
       {#each items as item (item.href)}
-        <a href={item.href} class:active={isActive(page.url.pathname, item.matches)} aria-current={isActive(page.url.pathname, item.matches) ? 'page' : undefined}>
+        <a href={resolve(item.href)} class:active={isActive(item.matches)} aria-current={isActive(item.matches) ? 'page' : undefined}>
           <item.icon size={21} strokeWidth={1.75} />
           <span>{item.label}</span>
         </a>
@@ -42,7 +45,7 @@
 {:else}
   <nav class="bottom-nav" aria-label="Navegación principal">
     {#each items as item (item.href)}
-      <a href={item.href} class:active={isActive(page.url.pathname, item.matches)} aria-current={isActive(page.url.pathname, item.matches) ? 'page' : undefined}>
+      <a href={resolve(item.href)} class:active={isActive(item.matches)} aria-current={isActive(item.matches) ? 'page' : undefined}>
         <span class="nav-icon"><item.icon size={22} strokeWidth={1.75} /></span>
         <span>{item.label}</span>
       </a>

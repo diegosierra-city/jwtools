@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowRight, BookOpen, CalendarDays, Clock3, MapPin, Plus, UsersRound } from '@lucide/svelte';
+  import { resolve } from '$app/paths';
   import { untrack } from 'svelte';
   import { listRevisits, listStudies, listTimeEntries } from '../lib/db';
   import { addDays, formatLongDate, formatMonthYear, formatTime, fromDateKey, getWeekDays, isSameDay, minutesToLabel, monthKey, toDateKey, totalMinutes } from '../lib/dates';
@@ -63,7 +64,7 @@
         name: revisit.name,
         detail: revisit.address || revisit.topic || 'Revisita',
         time: formatTime(revisit.nextVisit),
-        href: `/revisitas?person=${revisit.id}`
+        href: resolve(`/revisitas?person=${revisit.id}`)
       });
     }
     for (const study of studies) {
@@ -74,7 +75,7 @@
         name: study.name,
         detail: study.publication || 'Sesión de estudio',
         time: formatTime(study.nextSession),
-        href: `/estudios?person=${study.id}`
+        href: resolve(`/estudios?person=${study.id}`)
       });
     }
     return items.sort((a, b) => a.time.localeCompare(b.time));
@@ -152,7 +153,7 @@
   <section class="week-section" aria-labelledby="week-title">
     <div class="section-heading-row">
       <h2 id="week-title" class="section-heading">Esta semana</h2>
-      <a class="text-link" href="/calendario">Ver calendario <ArrowRight size={15} /></a>
+      <a class="text-link" href={resolve('/calendario')}>Ver calendario <ArrowRight size={15} /></a>
     </div>
     <div class="week-strip card">
       {#each weekDays as day, index (toDateKey(day))}
@@ -168,15 +169,15 @@
   <section class="month-dock" aria-label={`Progreso de ${formatMonthYear(selectedDate)}`}>
     <div class="month-dock-top">
       <div><CalendarDays size={17} /><strong>{formatMonthYear(selectedDate)}</strong></div>
-      <a href="/calendario" aria-label="Abrir calendario"><ArrowRight size={17} /></a>
+      <a href={resolve('/calendario')} aria-label="Abrir calendario"><ArrowRight size={17} /></a>
     </div>
     <div class="month-numbers tabular"><span>{minutesToLabel(monthMinutes)} <small>de {$activeProfile?.monthlyGoal ?? 50} h</small></span><strong>{progress}%</strong></div>
     <div class="progress-track" role="progressbar" aria-label="Progreso mensual" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><span style={`width:${progress}%`}></span></div>
   </section>
 
   <div class="quick-links" aria-label="Accesos rápidos">
-    <a href="/revisitas"><UsersRound size={18} /><span>Revisitas</span><span class="link-arrow" aria-hidden="true"><ArrowRight size={15} /></span></a>
-    <a href="/mapa"><MapPin size={18} /><span>Mapa</span><span class="link-arrow" aria-hidden="true"><ArrowRight size={15} /></span></a>
+    <a href={resolve('/revisitas')}><UsersRound size={18} /><span>Revisitas</span><span class="link-arrow" aria-hidden="true"><ArrowRight size={15} /></span></a>
+    <a href={resolve('/mapa')}><MapPin size={18} /><span>Mapa</span><span class="link-arrow" aria-hidden="true"><ArrowRight size={15} /></span></a>
   </div>
 </div>
 

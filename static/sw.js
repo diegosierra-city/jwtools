@@ -1,17 +1,18 @@
-const CACHE_NAME = 'jw-tools-v4';
+const BASE_PATH = '/jw-tools/';
+const CACHE_NAME = 'jw-tools-v5';
 const CORE = [
-  '/',
-  '/index.html',
-  '/calendario.html',
-  '/revisitas.html',
-  '/estudios.html',
-  '/mapa.html',
-  '/notas.html',
-  '/manifest.webmanifest',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/maskable-512.png'
+  '/jw-tools/',
+  '/jw-tools/index.html',
+  '/jw-tools/calendario.html',
+  '/jw-tools/revisitas.html',
+  '/jw-tools/estudios.html',
+  '/jw-tools/mapa.html',
+  '/jw-tools/notas.html',
+  '/jw-tools/manifest.webmanifest',
+  '/jw-tools/icon.svg',
+  '/jw-tools/icon-192.png',
+  '/jw-tools/icon-512.png',
+  '/jw-tools/maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_NAME);
     const assetUrls = new Set();
 
-    const htmlRoutes = CORE.filter((route) => route === '/' || route.endsWith('.html'));
+    const htmlRoutes = CORE.filter((route) => route === BASE_PATH || route.endsWith('.html'));
     await Promise.all(htmlRoutes.map(async (route) => {
       try {
         const response = await fetch(route);
@@ -28,7 +29,7 @@ self.addEventListener('install', (event) => {
         const html = await response.text();
         for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
           const url = new URL(match[1], self.location.origin);
-          if (url.origin === self.location.origin && (url.pathname.startsWith('/_app/') || /\.(css|js|woff2?)$/.test(url.pathname))) {
+          if (url.origin === self.location.origin && (url.pathname.startsWith('/jw-tools/_app/') || /\.(css|js|woff2?)$/.test(url.pathname))) {
             assetUrls.add(url.href);
           }
         }
@@ -64,7 +65,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith('jw-tools-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -73,7 +74,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
@@ -85,8 +86,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       } catch {
-        const routePath = url.pathname === '/' ? '/index.html' : `${url.pathname.replace(/\/$/, '')}.html`;
-        return (await caches.match(request)) || (await caches.match(routePath)) || (await caches.match('/index.html')) || Response.error();
+        const routePath = url.pathname === BASE_PATH || url.pathname === '/jw-tools'
+          ? '/jw-tools/index.html'
+          : `${url.pathname.replace(/\/$/, '')}.html`;
+        return (await caches.match(request)) || (await caches.match(routePath)) || (await caches.match('/jw-tools/index.html')) || Response.error();
       }
     })());
     return;
@@ -96,7 +99,7 @@ self.addEventListener('fetch', (event) => {
     const cached = await caches.match(request);
     if (cached) return cached;
     const response = await fetch(request);
-    if (response.ok && (url.pathname.startsWith('/_app/') || CORE.includes(url.pathname))) {
+    if (response.ok && (url.pathname.startsWith('/jw-tools/_app/') || CORE.includes(url.pathname))) {
       const cache = await caches.open(CACHE_NAME);
       await cache.put(request, response.clone());
     }

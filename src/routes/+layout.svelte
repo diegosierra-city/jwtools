@@ -3,6 +3,7 @@
   import '../app.css';
   import { AlertTriangle, ChevronDown, RefreshCw, UserRound } from '@lucide/svelte';
   import { onMount, type Snippet } from 'svelte';
+  import { asset, resolve } from '$app/paths';
   import { page } from '$app/state';
   import Navigation from '../lib/components/Navigation.svelte';
   import ProfileMenu from '../lib/components/ProfileMenu.svelte';
@@ -21,12 +22,13 @@
     '/notas': 'Notas'
   };
 
-  let title = $derived(titles[page.url.pathname] ?? 'JW Tools');
+  const routePath = $derived(page.url.pathname.slice(resolve('/').length - 1) || '/');
+  let title = $derived(titles[routePath] ?? 'JW Tools');
 
   onMount(() => {
     void initializeApp();
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      void navigator.serviceWorker.register('/sw.js').catch(() => {
+      void navigator.serviceWorker.register(asset('sw.js')).catch(() => {
         // The app remains usable online when service workers are unavailable.
       });
     }
@@ -43,7 +45,7 @@
   <div class="main-column">
     <header class="app-header">
       <div class="header-brand">
-        <a href="/" class="mobile-brand" aria-label="JW Tools, agenda de hoy"><span class="mobile-mark">JW</span></a>
+        <a href={resolve('/')} class="mobile-brand" aria-label="JW Tools, agenda de hoy"><span class="mobile-mark">JW</span></a>
         <div>
           <p class="header-product">JW Tools</p>
           <p class="header-page">{title}</p>

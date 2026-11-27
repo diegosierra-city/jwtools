@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, Clipboard, Crosshair, Layers3, MapPin, Minus, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte';
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { untrack } from 'svelte';
   import { page } from '$app/state';
   import { db, listRevisits, makeId } from '../../lib/db';
@@ -65,7 +66,7 @@
           note: person.topic
         });
       }
-      void goto('/mapa', { replaceState: true });
+      void goto(resolve('/mapa'), { replaceState: true });
     });
   });
 
