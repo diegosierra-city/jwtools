@@ -8,6 +8,7 @@
   import Navigation from '../lib/components/Navigation.svelte';
   import ProfileMenu from '../lib/components/ProfileMenu.svelte';
   import Toast from '../lib/components/Toast.svelte';
+  import { APP_VERSION } from '../lib/app-version';
   import { activeProfile, dbError, initializeApp, ready } from '../lib/stores/app';
 
   let { children }: { children: Snippet } = $props();
@@ -45,7 +46,10 @@
   <div class="main-column">
     <header class="app-header">
       <div class="header-brand">
-        <a href={resolve('/')} class="mobile-brand" aria-label="JW Tools, agenda de hoy"><span class="mobile-mark">JW</span></a>
+        <a href={resolve('/')} class="mobile-brand" aria-label="JW Tools, agenda de hoy">
+          <span class="mobile-mark">JW</span>
+          <span class="mobile-version">v{APP_VERSION}</span>
+        </a>
         <div>
           <p class="header-product">JW Tools</p>
           <p class="header-page">{title}</p>
@@ -130,6 +134,15 @@
     background: #1e3a8a;
     font-size: 11px;
     font-weight: 700;
+  }
+
+  .mobile-version {
+    color: #64748b;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 12px;
+    white-space: nowrap;
   }
 
   .header-product,
@@ -248,7 +261,10 @@
 
   @media (max-width: 1023px) {
     .mobile-brand {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
     }
 
     .header-product {

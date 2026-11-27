@@ -27,7 +27,7 @@ function escapeRegex(value: string) {
 
 const booksPattern = REFERENCE_BOOKS.map(escapeRegex).join('|');
 const referencePattern = new RegExp(
-  `^\\s*((?:[1-3]\\s*)?(?:${booksPattern}))\\s+(\\d{1,3})(?:\\s*:\\s*(\\d{1,3})(?:\\s*[-–]\\s*(\\d{1,3}))?)?\\s*$`,
+  `^\\s*((?:[1-3]\\s*)?(?:${booksPattern}))\\s+(\\d{1,3})(?:(?:\\s*:\\s*|\\s+)(\\d{1,3})(?:\\s*[-–]\\s*(\\d{1,3}))?)?\\s*$`,
   'i'
 );
 
@@ -65,6 +65,11 @@ export function parseBibleReference(value: string): BibleReference | null {
   const endVerse = match[4] ? Number(match[4]) : null;
   if (chapter < 1 || (verse !== null && verse < 1) || (endVerse !== null && endVerse < verse!)) return null;
   return { book: titleCaseBook(match[1]), chapter, verse, endVerse };
+}
+
+export function isCompleteBibleReference(value: string) {
+  const reference = parseBibleReference(value);
+  return reference !== null && reference.verse !== null;
 }
 
 export function formatBibleReference(reference: BibleReference) {

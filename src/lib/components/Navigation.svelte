@@ -2,6 +2,7 @@
   import { BookOpen, CalendarDays, MapPinned, NotebookPen, UsersRound } from '@lucide/svelte';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
+  import { APP_VERSION } from '../app-version';
 
   let { variant = 'bottom' }: { variant?: 'side' | 'bottom' } = $props();
 
@@ -27,6 +28,7 @@
       <span>
         <strong>JW Tools</strong>
         <small>Tu espacio de organización</small>
+        <small class="brand-version">v{APP_VERSION}</small>
       </span>
     </a>
     <nav>
@@ -92,6 +94,14 @@
     color: #64748b;
     font-size: 11px;
     line-height: 16px;
+  }
+
+  .brand .brand-version {
+    margin-top: 4px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 14px;
   }
 
   .side-nav {

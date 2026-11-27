@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   bibleReferenceMatchScore,
   formatBibleReference,
+  isCompleteBibleReference,
   normalizeSearch,
   parseBibleReference
 } from '../src/lib/bible-reference';
@@ -16,6 +17,21 @@ describe('Bible references', () => {
   test('parses ranges and chapter-only searches', () => {
     expect(formatBibleReference(parseBibleReference('Juan 5:28-29')!)).toBe('Juan 5:28-29');
     expect(parseBibleReference('Salmos 23')).toEqual({ book: 'Salmos', chapter: 23, verse: null, endVerse: null });
+  });
+
+  test('parses a verse after a space when the colon is omitted', () => {
+    expect(formatBibleReference(parseBibleReference('1 Corintios 15 33')!)).toBe('1 Corintios 15:33');
+    expect(formatBibleReference(parseBibleReference('1 Corintios 15 33-35')!)).toBe('1 Corintios 15:33-35');
+    expect(formatBibleReference(parseBibleReference('Génesis 1 2')!)).toBe('Génesis 1:2');
+  });
+
+  test('requires a complete book, chapter, and verse before searching', () => {
+    for (const value of ['', '1', '1 Cor', '1 Corintios', '1 Corintios 15', '1 Corintios 15:', '1 Corintios 15 33-', 'Salmos 23', 'principio']) {
+      expect(isCompleteBibleReference(value)).toBe(false);
+    }
+    for (const value of ['1 Corintios 15 33', '1 Corintios 15:33', '1 Corintios 15 33-35', 'Génesis 1:2']) {
+      expect(isCompleteBibleReference(value)).toBe(true);
+    }
   });
 
   test('accepts the alternate book titles used by the NWT EPUB', () => {

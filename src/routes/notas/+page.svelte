@@ -2,6 +2,7 @@
   import { ArrowLeft, Bold, BookOpen, BookOpenText as Bible, Check, ChevronRight, CircleHelp, Clock3, CloudCheck, FolderPlus, Italic, List, Mic, Plus, Save, Search, Share2, SquarePen, StopCircle, Trash2, X } from '@lucide/svelte';
   import DOMPurify from 'dompurify';
   import { tick, untrack } from 'svelte';
+  import { isCompleteBibleReference } from '../../lib/bible-reference';
   import { db, deleteNote, getNote, listBiblePassages, listNotes, makeId, saveNote } from '../../lib/db';
   import { mediaErrorIssue, recognitionErrorIssue, type DictationIssue } from '../../lib/dictation';
   import { formatShortDate, formatTime } from '../../lib/dates';
@@ -68,6 +69,7 @@ let editorContext: EditorContext | null = null;
   let microphonePermission = $state<PermissionState | 'unknown'>('unknown');
   let recognition: SpeechRecognitionLike | null = null;
   let dictationRequest = 0;
+  const citationSearchReady = $derived(isCompleteBibleReference(citationSearch));
 
   interface SpeechRecognitionResultLike { isFinal: boolean; 0: { transcript: string } }
   interface SpeechRecognitionEventLike { resultIndex: number; results: { length: number; [index: number]: SpeechRecognitionResultLike } }
@@ -123,7 +125,7 @@ let editorContext: EditorContext | null = null;
     const profile = $activeProfile;
     const query = citationSearch.trim();
     const generation = ++passageGeneration;
-    if (!citationOpen || !profile || !query) {
+    if (!citationOpen || !profile || !citationSearchReady) {
       passageResults = [];
       passageLoading = false;
       return;
@@ -830,10 +832,10 @@ let editorContext: EditorContext | null = null;
     <p class="citation-source"><BookOpen size={15} />{citationSource === 'Manual' ? 'Cita manual' : 'Seleccionada de tu Biblia importada'}</p>
   </form>
   <div class="passage-search">
-    <label class="search-box"><Search size={17} /><span class="sr-only">Buscar en la Biblia importada</span><input type="search" bind:value={citationSearch} placeholder="Buscar por referencia o texto" /></label>
+    <label class="search-box"><Search size={17} /><span class="sr-only">Buscar en la Biblia importada</span><input type="search" bind:value={citationSearch} placeholder="Ej. 1 Corintios 15 33" /></label>
     {#if passageLoading}<p class="passage-empty">Buscando pasajes…</p>{:else if passageResults.length > 0}
       <div class="passage-results">{#each passageResults as passage (passage.id)}<button type="button" class:selected={citationReference === passage.reference && citationText === passage.text} onclick={() => choosePassage(passage)}><strong>{passage.reference}</strong><span>{passage.text}</span></button>{/each}</div>
-    {:else}<p class="passage-empty">{citationSearch ? 'No se encontraron pasajes con esa búsqueda.' : 'Importa una Biblia EPUB o RTF desde tu perfil, o añade la cita manualmente.'}</p>{/if}
+    {:else}<p class="passage-empty">{citationSearch ? citationSearchReady ? 'No se encontraron pasajes con esa búsqueda.' : 'Completa libro, capítulo y versículo. Ej. 1 Corintios 15 33.' : 'Escribe libro, capítulo y versículo. Ej. 1 Corintios 15 33. También puedes añadir la cita manualmente.'}</p>{/if}
   </div>
   {#snippet footer()}<button class="btn btn-secondary" type="button" onclick={() => (citationOpen = false)}>Cancelar</button><button class="btn btn-primary" type="submit" form="citation-form"><Bible size={17} />Insertar</button>{/snippet}
 </Modal>
