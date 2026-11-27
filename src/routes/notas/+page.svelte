@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { ArrowLeft, Bold, BookOpen, BookOpenText as Bible, Check, ChevronRight, Clock3, CloudCheck, FolderPlus, Italic, List, Mic, Plus, Save, Search, Share2, SquarePen, StopCircle, Trash2, X } from '@lucide/svelte';
+  import { ArrowLeft, Bold, BookOpen, BookOpenText as Bible, Check, ChevronRight, CircleHelp, Clock3, CloudCheck, FolderPlus, Italic, List, Mic, Plus, Save, Search, Share2, SquarePen, StopCircle, Trash2, X } from '@lucide/svelte';
   import DOMPurify from 'dompurify';
   import { tick, untrack } from 'svelte';
   import { db, deleteNote, getNote, listBiblePassages, listNotes, makeId, saveNote } from '../../lib/db';
+  import { mediaErrorIssue, recognitionErrorIssue, type DictationIssue } from '../../lib/dictation';
   import { formatShortDate, formatTime } from '../../lib/dates';
   import { activeProfile, notify } from '../../lib/stores/app';
   import type { BiblePassage, Note, NoteCategory } from '../../lib/types';
@@ -10,7 +11,24 @@
   import Modal from '../../lib/components/Modal.svelte';
 
   const colors = ['#2563EB', '#0D9488', '#7C3AED', '#B45309', '#BE123C'];
-interface EditorContext { profileId: string; noteId: string; createdAt: string; generation: number }
+  const dictationIssues: Record<DictationIssue, string> = {
+    unsupported: 'Este navegador no admite dictado por voz. Abre JW Tools en Chrome actualizado o sigue escribiendo con el teclado.',
+    insecure: 'El micrófono requiere HTTPS. Abre JW Tools desde una dirección HTTPS; una conexión HTTP local no permite conceder permiso.',
+    permission: 'Chrome no ha concedido acceso al micrófono. Si no apareció la ventana, cambia el permiso del sitio a Permitir y vuelve a intentarlo.',
+    device: 'No se pudo abrir un micrófono. Conecta o activa el dispositivo y selecciónalo como predeterminado en Chrome.',
+    network: 'Chrome necesita conexión a Internet para transcribir la voz. Comprueba la red y vuelve a intentarlo.',
+    service: 'El servicio de reconocimiento de voz de Chrome no está disponible. Actualiza Chrome y comprueba que una extensión o política no lo bloquee.',
+    unknown: 'No se pudo iniciar el dictado. Reinicia Chrome y vuelve a intentarlo.'
+  };
+  const microphonePermissionLabels: Record<PermissionState | 'unknown', string> = {
+    granted: 'Permitido',
+    denied: 'Bloqueado',
+    prompt: 'Pendiente de aprobar',
+    unknown: 'No se pudo consultar'
+  };
+  interface EditorContext { profileId: string; noteId: string; createdAt: string; generation: number }
+  interface CitationPreview { element: HTMLElement; reference: string; text: string; source: string }
+  interface CaretBookmark { path: number[]; offset: number }
   let notes = $state<Note[]>([]);
   let categories = $state<NoteCategory[]>([]);
   let selectedId = $state<string | null>(null);
@@ -32,6 +50,7 @@ let editorContext: EditorContext | null = null;
   let categoryName = $state('');
   let categoryColor = $state(colors[0]);
   let citationOpen = $state(false);
+  let citationPreview = $state<CitationPreview | null>(null);
   let citationReference = $state('');
   let citationText = $state('');
   let citationSource = $state('Manual');
@@ -43,7 +62,12 @@ let editorContext: EditorContext | null = null;
   let quickMenu = $state<{ x: number; y: number } | null>(null);
   let pressTimer: ReturnType<typeof setTimeout> | undefined;
   let listening = $state(false);
+  let dictationStarting = $state(false);
+  let dictationIssue = $state<DictationIssue | null>(null);
+  let dictationHelpOpen = $state(false);
+  let microphonePermission = $state<PermissionState | 'unknown'>('unknown');
   let recognition: SpeechRecognitionLike | null = null;
+  let dictationRequest = 0;
 
   interface SpeechRecognitionResultLike { isFinal: boolean; 0: { transcript: string } }
   interface SpeechRecognitionEventLike { resultIndex: number; results: { length: number; [index: number]: SpeechRecognitionResultLike } }
@@ -66,11 +90,12 @@ let editorContext: EditorContext | null = null;
       const generation = ++loadGeneration;
       passageGeneration += 1;
       citationOpen = false;
+      citationPreview = null;
       quickMenu = null;
       savedRange = null;
-      listening = false;
-      recognition?.stop();
-      recognition = null;
+      stopDictation();
+      dictationIssue = null;
+      dictationHelpOpen = false;
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = undefined;
       notes = [];
@@ -96,9 +121,9 @@ let editorContext: EditorContext | null = null;
 
   $effect(() => {
     const profile = $activeProfile;
-    const query = citationSearch;
+    const query = citationSearch.trim();
     const generation = ++passageGeneration;
-    if (!citationOpen || !profile) {
+    if (!citationOpen || !profile || !query) {
       passageResults = [];
       passageLoading = false;
       return;
@@ -126,6 +151,7 @@ let editorContext: EditorContext | null = null;
     if (generation !== loadGeneration || $activeProfile?.id !== profileId) return;
     notes = loadedNotes.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     categories = loadedCategories.sort((a, b) => a.name.localeCompare(b.name));
+    citationPreview = null;
     const latest = notes[0];
     selectedId = latest?.id ?? null;
     editorTitle = latest?.title ?? '';
@@ -137,12 +163,64 @@ let editorContext: EditorContext | null = null;
     if (categoryFilter !== 'all' && !categories.some((category) => category.id === categoryFilter)) categoryFilter = 'all';
   }
 
+  function createCitationLink(reference: string, text: string, source: string) {
+    const link = document.createElement('a');
+    link.className = 'bible-citation-link';
+    link.href = '#';
+    link.contentEditable = 'false';
+    link.dataset.reference = reference;
+    link.dataset.text = text;
+    link.dataset.source = source;
+    link.textContent = reference;
+    link.title = text ? 'Ver cita completa' : 'Ver referencia bíblica';
+    return link;
+  }
+
+  function readCitation(element: HTMLElement) {
+    const quotedText = element.querySelector('p')?.textContent?.trim() ?? '';
+    const text = element.dataset.text !== undefined
+      ? element.dataset.text.trim()
+      : quotedText.startsWith('“') && quotedText.endsWith('”') ? quotedText.slice(1, -1).trim() : quotedText;
+    return {
+      reference: element.dataset.reference?.trim()
+        || element.querySelector('.citation-reference')?.textContent?.trim()
+        || element.textContent?.trim()
+        || '',
+      text,
+      source: element.dataset.source?.trim() || 'Manual'
+    };
+  }
+
   function sanitize(html: string) {
-    return DOMPurify.sanitize(html, {
+    const clean = DOMPurify.sanitize(html, {
       USE_PROFILES: { html: true },
       FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button'],
-      FORBID_ATTR: ['style']
+      FORBID_ATTR: ['style'],
+      ALLOW_DATA_ATTR: true
     });
+    if (typeof document === 'undefined') return clean;
+
+    const template = document.createElement('template');
+    template.innerHTML = clean;
+    template.content.querySelectorAll<HTMLElement>('blockquote.bible-citation').forEach((legacy) => {
+      const citation = readCitation(legacy);
+      if (!citation.reference) return;
+      const previous = legacy.previousElementSibling;
+      const next = legacy.nextElementSibling;
+      const link = createCitationLink(citation.reference, citation.text, citation.source);
+      if (previous?.tagName === 'P') {
+        if (!/\s$/.test(previous.textContent ?? '')) previous.append(' ');
+        previous.append(link);
+        legacy.remove();
+      } else {
+        legacy.replaceWith(link);
+      }
+      if (next?.tagName === 'P' && !next.textContent?.trim() && next.querySelector('br')) next.remove();
+    });
+    template.content.querySelectorAll<HTMLElement>('.bible-citation-link').forEach((link) => {
+      link.contentEditable = 'false';
+    });
+    return template.innerHTML;
   }
 
   function htmlToText(html: string) {
@@ -237,6 +315,7 @@ let editorContext: EditorContext | null = null;
   function newNote() {
     const profile = $activeProfile;
     if (!profile) return;
+    stopDictation();
     void flushSave();
     const note: Note = {
       id: makeId(),
@@ -249,6 +328,7 @@ let editorContext: EditorContext | null = null;
     };
     notes = [note, ...notes];
     selectedId = note.id;
+    citationPreview = null;
     editorTitle = '';
     editorCategory = note.categoryId ?? '';
     editorHtml = '';
@@ -265,10 +345,12 @@ let editorContext: EditorContext | null = null;
       quickMenu = null;
       return;
     }
+    stopDictation();
     if (!(await flushSave()) || $activeProfile?.id !== note.profileId) return;
     const latest = await getNote(note.id, note.profileId);
     if (!latest || $activeProfile?.id !== latest.profileId) return;
     selectedId = latest.id;
+    citationPreview = null;
     editorTitle = latest.title;
     editorCategory = latest.categoryId ?? '';
     editorHtml = sanitize(latest.contentHtml);
@@ -281,12 +363,14 @@ let editorContext: EditorContext | null = null;
   async function removeCurrentNote() {
     const context = editorContext;
     if (!selectedNote || !context || !window.confirm(`¿Eliminar “${selectedNote.title}”?`)) return;
+    stopDictation();
     if (!(await flushSave()) || !isCurrentContext(context)) return;
     await deleteNote(context.noteId);
     if (!isCurrentContext(context)) return;
     notes = notes.filter((note) => note.id !== context.noteId);
     const next = notes[0];
     selectedId = next?.id ?? null;
+    citationPreview = null;
     editorTitle = next?.title ?? '';
     editorCategory = next?.categoryId ?? '';
     editorHtml = next ? sanitize(next.contentHtml) : '';
@@ -376,6 +460,102 @@ let editorContext: EditorContext | null = null;
     citationSource = 'Biblia importada';
   }
 
+  function bookmarkCaret(range: Range): CaretBookmark | null {
+    if (!editor) return null;
+    const path: number[] = [];
+    let node: Node | null = range.startContainer;
+    while (node && node !== editor) {
+      const parent: Node | null = node.parentNode;
+      if (!parent) return null;
+      path.unshift(Array.from(parent.childNodes).indexOf(node as ChildNode));
+      node = parent;
+    }
+    return node === editor ? { path, offset: range.startOffset } : null;
+  }
+
+  function restoreCaret(bookmark: CaretBookmark) {
+    if (!editor) return;
+    editor.focus();
+    let node: Node = editor;
+    for (const index of bookmark.path) {
+      const child = node.childNodes[index];
+      if (!child) return;
+      node = child;
+    }
+    const limit = node.nodeType === Node.TEXT_NODE ? node.textContent?.length ?? 0 : node.childNodes.length;
+    const range = document.createRange();
+    range.setStart(node, Math.min(bookmark.offset, limit));
+    range.collapse(true);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }
+
+  function citationInsertionRange(range: Range) {
+    if (!editor || range.startContainer !== editor || !range.collapsed) return range;
+    const previous = editor.childNodes[range.startOffset - 1];
+    const next = editor.childNodes[range.startOffset];
+    const previousParagraph = previous?.nodeType === Node.ELEMENT_NODE && (previous as Element).tagName === 'P' ? previous : null;
+    const nextParagraph = next?.nodeType === Node.ELEMENT_NODE && (next as Element).tagName === 'P' ? next : null;
+    const paragraph = previousParagraph ?? nextParagraph;
+    if (paragraph) {
+      const paragraphRange = document.createRange();
+      paragraphRange.selectNodeContents(paragraph);
+      paragraphRange.collapse(!previousParagraph);
+      return paragraphRange;
+    }
+    const created = document.createElement('p');
+    range.insertNode(created);
+    const paragraphRange = document.createRange();
+    paragraphRange.selectNodeContents(created);
+    paragraphRange.collapse(true);
+    return paragraphRange;
+  }
+
+  function openCitationPreview(element: HTMLElement) {
+    const citation = readCitation(element);
+    if (!citation.reference) return;
+    citationPreview = { element, ...citation };
+    quickMenu = null;
+  }
+
+  function handleEditorClick(event: MouseEvent) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const citation = target.closest<HTMLElement>('.bible-citation-link, blockquote.bible-citation');
+    if (!citation || !editor?.contains(citation)) return;
+    event.preventDefault();
+    openCitationPreview(citation);
+  }
+
+  function handleEditorKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const citation = target.closest<HTMLElement>('.bible-citation-link, blockquote.bible-citation');
+    if (!citation || !editor?.contains(citation)) return;
+    event.preventDefault();
+    openCitationPreview(citation);
+  }
+
+  async function removeCitationPreview() {
+    const preview = citationPreview;
+    if (!preview || !editor || !editor.contains(preview.element)) return;
+    const range = document.createRange();
+    range.selectNode(preview.element);
+    range.deleteContents();
+    range.collapse(true);
+    const caretBookmark = bookmarkCaret(range);
+    citationPreview = null;
+    editorHtml = sanitize(editor.innerHTML);
+    markDirty();
+    notify('Cita bíblica eliminada.');
+    await tick();
+    if (caretBookmark) restoreCaret(caretBookmark);
+    else editor.focus();
+    rememberSelection();
+  }
+
   async function insertCitation(event: SubmitEvent) {
     event.preventDefault();
     const reference = citationReference.trim();
@@ -385,82 +565,138 @@ let editorContext: EditorContext | null = null;
     await tick();
     restoreSelection();
     const selection = window.getSelection();
-    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-    if (range && editor) {
+    const selectedRange = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    let caretBookmark: CaretBookmark | null = null;
+    if (selectedRange && editor) {
+      const range = citationInsertionRange(selectedRange);
       range.deleteContents();
-      const blockquote = document.createElement('blockquote');
-      blockquote.className = 'bible-citation';
-      blockquote.dataset.reference = reference;
-      blockquote.dataset.source = citationSource;
-      const label = document.createElement('span');
-      label.className = 'citation-reference';
-      label.textContent = reference;
-      blockquote.append(label);
-      if (text) {
-        const paragraph = document.createElement('p');
-        paragraph.textContent = `“${text}”`;
-        blockquote.append(paragraph);
-      }
-      const trailing = document.createElement('p');
-      trailing.append(document.createElement('br'));
+      const before = document.createRange();
+      before.selectNodeContents(editor);
+      before.setEnd(range.startContainer, range.startOffset);
+      const previousCharacter = before.toString().slice(-1);
+      const link = createCitationLink(reference, text, citationSource);
       const fragment = document.createDocumentFragment();
-      fragment.append(blockquote, trailing);
+      if (previousCharacter && !/\s/.test(previousCharacter) && !'([{«“'.includes(previousCharacter)) fragment.append(' ');
+      fragment.append(link);
       range.insertNode(fragment);
-      range.selectNodeContents(trailing);
+      range.setStartAfter(link);
       range.collapse(true);
       selection?.removeAllRanges();
       selection?.addRange(range);
+      caretBookmark = bookmarkCaret(range);
     }
     editorHtml = sanitize(editor?.innerHTML ?? '');
     markDirty();
     notify(text ? 'Cita bíblica insertada.' : 'Referencia bíblica añadida.');
+    citationReference = '';
+    citationText = '';
+    citationSource = 'Manual';
+    await tick();
+    if (caretBookmark) restoreCaret(caretBookmark);
+    rememberSelection();
   }
 
-  function startDictation() {
+  function stopDictation() {
+    dictationRequest += 1;
+    dictationStarting = false;
+    listening = false;
+    const instance = recognition;
+    recognition = null;
+    try {
+      instance?.stop();
+    } catch {}
+  }
+
+  async function refreshMicrophonePermission() {
+    try {
+      const status = await navigator.permissions?.query({ name: 'microphone' as PermissionName });
+      microphonePermission = status?.state ?? 'unknown';
+    } catch {
+      microphonePermission = 'unknown';
+    }
+  }
+
+  function openDictationHelp() {
+    dictationHelpOpen = true;
+    void refreshMicrophonePermission();
+  }
+
+  function showDictationIssue(issue: DictationIssue) {
+    stopDictation();
+    dictationIssue = issue;
+    openDictationHelp();
+  }
+
+  async function startDictation() {
     if (listening) {
       recognition?.stop();
       return;
     }
+    if (dictationStarting) return;
     const speechWindow = window as unknown as { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor };
     const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
-      notify('Este navegador no admite dictado. Puedes seguir escribiendo con el teclado.', 'error');
+      showDictationIssue('unsupported');
       return;
     }
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      showDictationIssue('insecure');
+      return;
+    }
+
+    const request = ++dictationRequest;
     rememberSelection();
-    const instance = new Recognition();
-    instance.lang = 'es-ES';
-    instance.continuous = true;
-    instance.interimResults = true;
-    instance.onresult = (event) => {
-      let finalText = '';
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        const result = event.results[index];
-        if (result.isFinal) finalText += `${result[0].transcript.trim()} `;
-      }
-      if (!finalText) return;
-      restoreSelection();
-      document.execCommand('insertText', false, finalText);
-      editorHtml = sanitize(editor?.innerHTML ?? '');
-      rememberSelection();
-      markDirty();
-    };
-    instance.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') notify('Permite el acceso al micrófono para dictar.', 'error');
-    };
-    instance.onend = () => {
-      listening = false;
-      recognition = null;
-    };
-    recognition = instance;
-    listening = true;
+    dictationStarting = true;
+    dictationIssue = null;
     quickMenu = null;
     try {
-      instance.start();
-    } catch {
-      listening = false;
-      recognition = null;
-      notify('No se pudo iniciar el micrófono.', 'error');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      if (request !== dictationRequest) return;
+
+      const instance = new Recognition();
+      instance.lang = 'es-ES';
+      instance.continuous = true;
+      instance.interimResults = true;
+      instance.onresult = (event) => {
+        if (request !== dictationRequest) return;
+        let finalText = '';
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          if (result.isFinal) finalText += `${result[0].transcript.trim()} `;
+        }
+        if (!finalText) return;
+        restoreSelection();
+        document.execCommand('insertText', false, finalText);
+        editorHtml = sanitize(editor?.innerHTML ?? '');
+        rememberSelection();
+        markDirty();
+      };
+      instance.onerror = (event) => {
+        if (request !== dictationRequest) return;
+        if (event.error === 'no-speech') {
+          notify('No se detectó voz. Acércate al micrófono y vuelve a intentarlo.', 'error');
+          return;
+        }
+        const issue = recognitionErrorIssue(event.error);
+        if (issue) showDictationIssue(issue);
+      };
+      instance.onend = () => {
+        if (request !== dictationRequest || recognition !== instance) return;
+        listening = false;
+        recognition = null;
+      };
+      recognition = instance;
+      listening = true;
+      try {
+        instance.start();
+      } catch {
+        showDictationIssue('unknown');
+      }
+    } catch (error) {
+      if (request === dictationRequest) showDictationIssue(mediaErrorIssue(error));
+    } finally {
+      if (request === dictationRequest) dictationStarting = false;
     }
   }
 
@@ -557,7 +793,8 @@ let editorContext: EditorContext | null = null;
         <button class="tool-button" type="button" onclick={() => addHeading('h2')}><span class="tool-h2">H2</span>Subtítulo</button>
         <button class="tool-button" type="button" onclick={() => addHeading('h3')}><span class="tool-h3">H3</span>Sección</button>
         <button class="tool-button" type="button" onclick={openCitation}><Bible size={17} />Cita bíblica</button>
-        <button class="tool-button dictation" class:listening type="button" onclick={startDictation}>{#if listening}<StopCircle size={17} />Detener{:else}<Mic size={17} />Dictar{/if}</button>
+        <button class="tool-button dictation" class:listening type="button" onclick={startDictation} disabled={dictationStarting} aria-pressed={listening}>{#if dictationStarting}<Mic size={17} />Solicitando…{:else if listening}<StopCircle size={17} />Detener{:else}<Mic size={17} />Dictar{/if}</button>
+        <button class="tool-button microphone-help" type="button" onclick={openDictationHelp} aria-label="Ayuda con permisos y micrófono" title="Ayuda con permisos y micrófono"><CircleHelp size={17} /></button>
       </div>
       <div class="format-toolbar" role="toolbar" aria-label="Estilos de texto">
         <button class="icon-btn" type="button" aria-label="Negrita" onclick={() => format('bold')}><Bold size={18} /></button>
@@ -568,9 +805,9 @@ let editorContext: EditorContext | null = null;
       <div class="editor-body">
         <input class="note-title" bind:value={editorTitle} oninput={markDirty} placeholder="Título de la nota" maxlength="160" aria-label="Título de la nota" />
         <div class="reading-meta"><Clock3 size={14} /><span>{readingMinutes} min de lectura</span><span>·</span><span>Guardado local</span></div>
-        <div class="rich-editor" bind:this={editor} bind:innerHTML={editorHtml} contenteditable="true" role="textbox" tabindex="0" aria-multiline="true" aria-label="Contenido de la nota" data-placeholder="Escribe tus ideas o mantén pulsado para insertar una cita…" spellcheck="true" oninput={handleEditorInput} oncontextmenu={handleContextMenu} onpointerdown={handleTouchStart} onpointerup={clearPress} onpointercancel={clearPress} onpointerleave={clearPress}></div>
+        <div class="rich-editor" bind:this={editor} bind:innerHTML={editorHtml} contenteditable="true" role="textbox" tabindex="0" aria-multiline="true" aria-label="Contenido de la nota" data-placeholder="Escribe tus ideas o mantén pulsado para insertar una cita…" spellcheck="true" oninput={handleEditorInput} onclick={handleEditorClick} onkeydown={handleEditorKeydown} oncontextmenu={handleContextMenu} onpointerdown={handleTouchStart} onpointerup={clearPress} onpointercancel={clearPress} onpointerleave={clearPress}></div>
       </div>
-      <footer class="editor-footer"><div><span class="status-dot" class:active={listening}></span>{listening ? 'Escuchando… habla con naturalidad' : 'Mantén pulsado el texto para acciones rápidas'}</div><button type="button" onclick={() => (guideOpen = !guideOpen)}>Guía</button></footer>
+      <footer class="editor-footer"><div><span class="status-dot" class:active={listening || dictationStarting}></span>{dictationStarting ? 'Esperando permiso del micrófono…' : listening ? 'Escuchando… habla con naturalidad' : 'Mantén pulsado el texto para acciones rápidas'}</div><button type="button" onclick={() => (guideOpen = !guideOpen)}>Guía</button></footer>
     {:else}
       <EmptyState title="Crea tu primera nota" description="Organiza discursos, reuniones y seguimientos. Todo queda guardado solo en este navegador." actionLabel="Nueva nota" onAction={newNote} />
     {/if}
@@ -581,7 +818,7 @@ let editorContext: EditorContext | null = null;
   <div class="quick-menu" role="menu" aria-label="Acciones rápidas" style={`left:${Math.max(12, quickMenu.x)}px;top:${Math.max(12, quickMenu.y)}px`}>
     <div class="quick-menu-heading"><span>Acciones rápidas</span><button class="icon-btn" type="button" aria-label="Cerrar acciones" onclick={() => (quickMenu = null)}><X size={16} /></button></div>
     <button type="button" role="menuitem" onclick={openCitation}><Bible size={18} /><span><strong>Insertar cita bíblica</strong><small>Buscar o escribir una referencia</small></span><ChevronRight size={16} /></button>
-    <button type="button" role="menuitem" onclick={startDictation}><Mic size={18} /><span><strong>{listening ? 'Detener dictado' : 'Activar dictado por voz'}</strong><small>La voz se inserta como texto</small></span><ChevronRight size={16} /></button>
+    <button type="button" role="menuitem" onclick={startDictation} disabled={dictationStarting}><Mic size={18} /><span><strong>{dictationStarting ? 'Solicitando permiso…' : listening ? 'Detener dictado' : 'Activar dictado por voz'}</strong><small>La voz se inserta como texto</small></span><ChevronRight size={16} /></button>
     <div class="quick-styles"><span>Estilos</span><button type="button" aria-label="Negrita" onclick={() => format('bold')}><Bold size={17} /></button><button type="button" aria-label="Cursiva" onclick={() => format('italic')}><Italic size={17} /></button></div>
   </div>
 {/if}
@@ -593,12 +830,27 @@ let editorContext: EditorContext | null = null;
     <p class="citation-source"><BookOpen size={15} />{citationSource === 'Manual' ? 'Cita manual' : 'Seleccionada de tu Biblia importada'}</p>
   </form>
   <div class="passage-search">
-    <label class="search-box"><Search size={17} /><span class="sr-only">Buscar en la Biblia importada</span><input type="search" bind:value={citationSearch} placeholder="Buscar en tu Biblia importada" /></label>
+    <label class="search-box"><Search size={17} /><span class="sr-only">Buscar en la Biblia importada</span><input type="search" bind:value={citationSearch} placeholder="Buscar por referencia o texto" /></label>
     {#if passageLoading}<p class="passage-empty">Buscando pasajes…</p>{:else if passageResults.length > 0}
       <div class="passage-results">{#each passageResults as passage (passage.id)}<button type="button" class:selected={citationReference === passage.reference && citationText === passage.text} onclick={() => choosePassage(passage)}><strong>{passage.reference}</strong><span>{passage.text}</span></button>{/each}</div>
-    {:else}<p class="passage-empty">{citationSearch ? 'No se encontraron pasajes con esa búsqueda.' : 'Importa una Biblia RTF o EPUB desde tu perfil, o añade la cita manualmente.'}</p>{/if}
+    {:else}<p class="passage-empty">{citationSearch ? 'No se encontraron pasajes con esa búsqueda.' : 'Importa una Biblia EPUB o RTF desde tu perfil, o añade la cita manualmente.'}</p>{/if}
   </div>
   {#snippet footer()}<button class="btn btn-secondary" type="button" onclick={() => (citationOpen = false)}>Cancelar</button><button class="btn btn-primary" type="submit" form="citation-form"><Bible size={17} />Insertar</button>{/snippet}
+</Modal>
+
+<Modal open={citationPreview !== null} title="Cita bíblica" onClose={() => (citationPreview = null)}>
+  {#if citationPreview}
+    <div class="citation-preview">
+      <p class="citation-source"><BookOpen size={15} />{citationPreview.source === 'Manual' ? 'Cita manual' : 'Seleccionada de tu Biblia importada'}</p>
+      <h3 class="citation-preview-reference">{citationPreview.reference}</h3>
+      {#if citationPreview.text}
+        <blockquote class="citation-preview-text">{citationPreview.text}</blockquote>
+      {:else}
+        <p class="citation-preview-empty">Esta cita se guardó sin texto. La referencia se mantiene en la nota.</p>
+      {/if}
+    </div>
+  {/if}
+  {#snippet footer()}<button class="btn btn-secondary" type="button" onclick={() => (citationPreview = null)}>Cerrar</button><button class="btn btn-danger" type="button" onclick={() => void removeCitationPreview()}><Trash2 size={17} />Eliminar cita</button>{/snippet}
 </Modal>
 
 <Modal open={categoryOpen} title="Categorías de notas" onClose={() => (categoryOpen = false)}>
@@ -608,6 +860,40 @@ let editorContext: EditorContext | null = null;
     <button class="btn btn-primary" type="submit"><Plus size={17} />Crear categoría</button>
   </form>
   {#if categories.length > 0}<div class="category-manager-list">{#each categories as category (category.id)}<div class="category-manager-row"><span class="category-dot" style={`background:${category.color}`}></span><strong>{category.name}</strong><span class="count-label tabular">{notes.filter((note) => note.categoryId === category.id).length}</span><button class="icon-btn" type="button" aria-label={`Eliminar categoría ${category.name}`} onclick={() => void removeCategory(category)}><Trash2 size={16} /></button></div>{/each}</div>{/if}
+</Modal>
+
+<Modal open={dictationHelpOpen} title="Permisos y micrófono" onClose={() => (dictationHelpOpen = false)}>
+  <div class="microphone-status" role="status">
+    <span class="status-dot" class:granted={microphonePermission === 'granted'} class:denied={microphonePermission === 'denied'} class:unknown={microphonePermission === 'unknown'}></span>
+    <div><strong>Estado del micrófono</strong><span>{microphonePermissionLabels[microphonePermission]}</span></div>
+  </div>
+  {#if dictationIssue}<p class="microphone-issue" role="alert">{dictationIssues[dictationIssue]}</p>{/if}
+
+  <section class="microphone-help-section">
+    <h3>Si no aparece la ventana de permiso</h3>
+    <ol>
+      <li>En PC, abre el icono situado a la izquierda de la dirección de Chrome y selecciona <strong>Configuración del sitio → Micrófono → Permitir</strong>.</li>
+      <li>Si no ves esa opción, entra en <strong>Configuración → Privacidad y seguridad → Configuración de sitios → Micrófono</strong>, busca la dirección de JW Tools y cámbiala a Permitir.</li>
+      <li>En Android, abre <strong>Menú → Configuración → Configuración de sitios → Micrófono</strong>, selecciona JW Tools y elige Permitir.</li>
+      <li>En Windows, comprueba también <strong>Configuración → Privacidad y seguridad → Micrófono</strong> y permite el acceso para las aplicaciones de escritorio.</li>
+    </ol>
+  </section>
+
+  <section class="microphone-help-section">
+    <h3>Usar un micrófono USB en PC</h3>
+    <p>El dictado de Chrome no permite elegir un dispositivo dentro de la nota. Usa el micrófono USB como predeterminado:</p>
+    <ol>
+      <li>Abre <strong>Chrome → Configuración → Privacidad y seguridad → Configuración de sitios → Micrófono</strong>.</li>
+      <li>Despliega el selector de micrófono predeterminado y elige el dispositivo USB.</li>
+      <li>Si no aparece, selecciónalo en <strong>Windows → Sistema → Sonido → Entrada</strong> y vuelve a abrir Chrome.</li>
+    </ol>
+  </section>
+  <p class="microphone-note">La transcripción de Chrome puede requerir conexión a Internet, aunque la nota y el resto de JW Tools funcionen sin conexión.</p>
+
+  {#snippet footer()}
+    <button class="btn btn-secondary" type="button" onclick={() => (dictationHelpOpen = false)}>Cerrar</button>
+    <button class="btn btn-primary" type="button" disabled={dictationStarting} onclick={() => { dictationHelpOpen = false; void startDictation(); }}><Mic size={17} />Reintentar dictado</button>
+  {/snippet}
 </Modal>
 
 <style>
@@ -941,6 +1227,113 @@ let editorContext: EditorContext | null = null;
     background: #fee2e2;
   }
 
+  .tool-button.microphone-help {
+    width: 44px;
+    justify-content: center;
+    padding-inline: 0;
+    color: #64748b;
+    background: transparent;
+  }
+
+  .tool-button.microphone-help:hover {
+    background: #f1f5f9;
+  }
+
+  .tool-button:disabled,
+  .quick-menu > button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .microphone-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0 14px;
+  }
+
+  .microphone-status > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .microphone-status strong {
+    color: #0f172a;
+    font-size: 13px;
+  }
+
+  .microphone-status span:last-child {
+    color: #64748b;
+    font-size: 12px;
+  }
+
+  .status-dot.granted {
+    background: #0d9488;
+  }
+
+  .status-dot.denied {
+    background: #dc2626;
+  }
+
+  .status-dot.unknown {
+    background: #94a3b8;
+  }
+
+  .microphone-issue {
+    margin: 0;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 12px;
+    color: #991b1b;
+    background: #fef2f2;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .microphone-help-section {
+    margin-top: 20px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+  }
+
+  .microphone-help-section h3 {
+    margin: 0 0 8px;
+    color: #1e3a8a;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .microphone-help-section p,
+  .microphone-help-section ol,
+  .microphone-note {
+    color: #475569;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .microphone-help-section p {
+    margin: 0 0 8px;
+  }
+
+  .microphone-help-section ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .microphone-help-section li + li {
+    margin-top: 8px;
+  }
+
+  .microphone-help-section strong {
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+
+  .microphone-note {
+    margin: 20px 0 0;
+  }
+
   .format-toolbar {
     display: flex;
     align-items: center;
@@ -1047,27 +1440,72 @@ let editorContext: EditorContext | null = null;
     background: #fef08a;
   }
 
-  .rich-editor :global(.bible-citation) {
-    position: relative;
-    margin: 24px 0;
-    border: 1px solid #dbeafe;
-    border-radius: 14px;
-    padding: 16px 18px;
+  .rich-editor :global(.bible-citation-link) {
+    display: inline;
+    margin-inline: 2px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 1px 6px;
+    color: #1d4ed8;
     background: #eff6ff;
+    font-size: 0.92em;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
-  .rich-editor :global(.citation-reference) {
-    display: block;
-    margin-bottom: 7px;
+  .rich-editor :global(.bible-citation-link:hover) {
+    border-color: #93c5fd;
+    background: #dbeafe;
+  }
+
+  .rich-editor :global(.bible-citation-link:focus-visible) {
+    border-radius: 4px;
+    outline: 3px solid rgba(37, 99, 235, 0.3);
+    outline-offset: 3px;
+  }
+
+  .citation-preview {
+    padding: 4px 0;
+  }
+
+  .citation-preview .citation-source {
+    margin-bottom: 14px;
+  }
+
+  .citation-preview-reference {
+    margin: 0 0 16px;
     color: #1e3a8a;
-    font-size: 12px;
+    font-size: 24px;
+    line-height: 31px;
     font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
 
-  .rich-editor :global(.bible-citation p) {
+  .citation-preview-text {
     margin: 0;
-    color: #1e3a5f;
-    font-style: italic;
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .citation-preview-empty {
+    margin: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    color: #475569;
+    background: #f8fafc;
+    font-size: 14px;
+    line-height: 22px;
   }
 
   .editor-footer {

@@ -1,4 +1,10 @@
 import Dexie, { type Table } from 'dexie';
+import {
+  bibleReferenceMatchScore,
+  compareBibleReferences,
+  normalizeSearch,
+  parseBibleReference
+} from './bible-reference';
 import type {
   BiblePassage,
   BibleSource,
@@ -15,7 +21,14 @@ import type {
 } from './types';
 
 export function makeId() {
-  return crypto.randomUUID();
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+
+  // randomUUID is unavailable in insecure contexts on some mobile browsers.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 class ToolsDatabase extends Dexie {
@@ -140,14 +153,39 @@ export async function deleteNote(id: string) {
 }
 
 export async function listBiblePassages(profileId: string, query: string) {
-  const normalized = query.trim().toLowerCase();
-  const passages = db.biblePassages.where('profileId').equals(profileId);
-  if (!normalized) return passages.limit(30).toArray();
-  const terms = normalized.split(/\s+/);
+  const [passages, sources] = await Promise.all([
+    db.biblePassages.where('profileId').equals(profileId).toArray(),
+    db.bibleSources.where('profileId').equals(profileId).toArray()
+  ]);
+  const sourceOrder = new Map(sources
+    .sort((a, b) => b.importedAt.localeCompare(a.importedAt))
+    .map((source, index) => [source.id, index]));
+  const reference = parseBibleReference(query);
+  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const seen = new Set<string>();
+
   return passages
-    .filter((passage) => terms.every((term) => passage.search.includes(term)))
-    .limit(40)
-    .toArray();
+    .map((passage) => {
+      if (reference) {
+        const score = bibleReferenceMatchScore(passage.reference, reference);
+        return score === null ? null : { passage, score };
+      }
+      const search = normalizeSearch(passage.search);
+      if (terms.length > 0 && !terms.every((term) => search.includes(term))) return null;
+      return { passage, score: 0 };
+    })
+    .filter((match): match is { passage: BiblePassage; score: number } => Boolean(match))
+    .filter(({ passage }) => {
+      const key = `${normalizeSearch(passage.reference)}|${normalizeSearch(passage.text)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b.score - a.score
+      || (sourceOrder.get(a.passage.sourceId) ?? Number.MAX_SAFE_INTEGER) - (sourceOrder.get(b.passage.sourceId) ?? Number.MAX_SAFE_INTEGER)
+      || compareBibleReferences(a.passage.reference, b.passage.reference))
+    .slice(0, reference ? 40 : 30)
+    .map(({ passage }) => passage);
 }
 
 export async function removeBibleSource(profileId: string, sourceId: string) {

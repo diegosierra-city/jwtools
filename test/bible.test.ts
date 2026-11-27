@@ -5,6 +5,18 @@ describe('RTF cleanup', () => {
   test('decodes unicode accents and paragraph controls', () => {
     expect(stripRtf(String.raw`{\rtf1\ansi Jes\'fas 5:28\par No os maravill\'e9is.}`)).toBe('Jesús 5:28\nNo os maravilléis.');
   });
+
+  test('discards metadata groups and keeps fallback characters out', () => {
+    const rtf = String.raw`{\rtf1\ansi {\fonttbl{\f0 Times New Roman;}}{\info{\title Oculta}}G\u233?nesisG\u233?nesis\par Cap\u237?tulo 1\par 2 \u160?Ahora bien, la tierra no ten\u237?a forma.}`;
+    expect(stripRtf(rtf)).toBe('GénesisGénesis\nCapítulo 1\n2 Ahora bien, la tierra no tenía forma.');
+  });
+
+  test('recognizes a repeated RTF book title and chapter verses', () => {
+    const rtf = String.raw`{\rtf1\ansi {\fonttbl{\f0 Times New Roman;}}G\u233?nesisG\u233?nesis\par Cap\u237?tulo 1\par 1 \u160?En el principio, Dios cre\u243? los cielos y la tierra.\par 2 \u160?Ahora bien, la tierra no ten\u237?a forma y estaba vac\u237?a.}`;
+    const passages = parsePassages(stripRtf(rtf), 'profile', 'source');
+    expect(passages.map((passage) => passage.reference)).toEqual(['Génesis 1:1', 'Génesis 1:2']);
+    expect(passages[1].text).toBe('Ahora bien, la tierra no tenía forma y estaba vacía.');
+  });
 });
 
 describe('Bible passage parsing', () => {

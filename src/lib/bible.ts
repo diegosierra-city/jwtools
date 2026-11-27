@@ -1,60 +1,107 @@
 import JSZip from 'jszip';
 import { db, makeId } from './db';
+import {
+  BIBLE_BOOKS,
+  normalizeSearch,
+  parseBibleReference,
+  titleCaseBook
+} from './bible-reference';
 import type { BiblePassage, BibleSource } from './types';
 
-export const BIBLE_BOOKS = [
-  'Génesis', 'Éxodo', 'Levítico', 'Números', 'Deuteronomio', 'Josué', 'Jueces', 'Rut',
-  '1 Samuel', '2 Samuel', '1 Reyes', '2 Reyes', '1 Crónicas', '2 Crónicas', 'Esdras',
-  'Nehemías', 'Ester', 'Job', 'Salmos', 'Proverbios', 'Eclesiastés', 'Cantares',
-  'Isaías', 'Jeremías', 'Lamentaciones', 'Ezequiel', 'Daniel', 'Oseas', 'Joel', 'Amós',
-  'Abdías', 'Jonás', 'Miqueas', 'Nahúm', 'Habacuc', 'Sofonías', 'Hageo', 'Zacarías',
-  'Malaquías', 'Mateo', 'Marcos', 'Lucas', 'Juan', 'Hechos', 'Romanos', '1 Corintios',
-  '2 Corintios', 'Gálatas', 'Efesios', 'Filipenses', 'Colosenses', '1 Tesalonicenses',
-  '2 Tesalonicenses', '1 Timoteo', '2 Timoteo', 'Tito', 'Filemón', 'Hebreos', 'Santiago',
-  '1 Pedro', '2 Pedro', '1 Juan', '2 Juan', '3 Juan', 'Judas', 'Apocalipsis'
-];
-
-function normalizeSearch(value: string) {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '');
-}
+export { BIBLE_BOOKS } from './bible-reference';
 
 function escapeRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function titleCaseBook(value: string) {
-  const normalized = value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ');
-  if (normalized === 'salmo') return 'Salmos';
-  return BIBLE_BOOKS.find((book) => {
-    const candidate = book.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    return candidate === normalized;
-  }) ?? value;
+const IGNORED_RTF_GROUPS = new Set([
+  'fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'footer',
+  'headerl', 'headerr', 'footerl', 'footerr', 'footnote', 'annotation', 'generator'
+]);
+
+function isIgnoredRtfGroup(input: string, openingBrace: number) {
+  let cursor = openingBrace + 1;
+  while (/\s/.test(input[cursor] ?? '')) cursor += 1;
+  if (input[cursor] !== '\\') return false;
+  cursor += 1;
+  if (input[cursor] === '*') return true;
+  const control = input.slice(cursor).match(/^[a-z]+/i)?.[0].toLowerCase();
+  return Boolean(control && IGNORED_RTF_GROUPS.has(control));
 }
 
 export function stripRtf(input: string) {
-  return input
-    .replace(/\\'([0-9a-f]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
-    .replace(/\\u(-?\d+)\??/g, (_, value: string) => String.fromCharCode(Number(value) < 0 ? Number(value) + 65536 : Number(value)))
-    .replace(/\{\\\*[^{}]*\}/g, '')
-    .replace(/\\par\b\s?/gi, '\n')
-    .replace(/\\line\b\s?/gi, '\n')
-    .replace(/\\tab\b\s?/gi, ' ')
-    .replace(/\\[a-z]+-?\d*\s?/gi, '')
-    .replace(/\\[{}]/g, '')
-    .replace(/[{}]/g, '')
-    .replace(/[ \t]+/g, ' ')
+  let output = '';
+  let ignored = false;
+  const groups: boolean[] = [];
+
+  for (let index = 0; index < input.length; index += 1) {
+    const character = input[index];
+    if (character === '{') {
+      groups.push(ignored);
+      ignored = ignored || isIgnoredRtfGroup(input, index);
+      continue;
+    }
+    if (character === '}') {
+      ignored = groups.pop() ?? false;
+      continue;
+    }
+    if (character !== '\\') {
+      if (!ignored) output += character;
+      continue;
+    }
+
+    const next = input[index + 1];
+    if (next === "'" && /^[0-9a-f]{2}$/i.test(input.slice(index + 2, index + 4))) {
+      if (!ignored) output += String.fromCharCode(parseInt(input.slice(index + 2, index + 4), 16));
+      index += 3;
+      continue;
+    }
+    if (next === 'u') {
+      const match = input.slice(index).match(/^\\u(-?\d+)/);
+      if (match) {
+        const value = Number(match[1]);
+        if (!ignored) output += String.fromCharCode(value < 0 ? value + 65536 : value);
+        index += match[0].length - 1;
+        if (input[index + 1] === '?') index += 1;
+        else if (input[index + 1] === ' ') index += 1;
+        continue;
+      }
+    }
+    if (next && !/[a-z]/i.test(next)) {
+      if (!ignored && (next === '\\' || next === '{' || next === '}')) output += next;
+      if (!ignored && next === '~') output += '\u00a0';
+      if (!ignored && next === '_') output += '-';
+      index += 1;
+      continue;
+    }
+
+    const control = input.slice(index).match(/^\\([a-z]+)(-?\d+)? ?/i);
+    if (!control) {
+      index += 1;
+      continue;
+    }
+    const word = control[1].toLowerCase();
+    if (!ignored && (word === 'par' || word === 'line')) output += '\n';
+    if (!ignored && word === 'tab') output += ' ';
+    index += control[0].length - 1;
+  }
+
+  return output
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t\u00a0]+/g, ' ')
+    .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
 export function parsePassages(text: string, profileId: string, sourceId: string): BiblePassage[] {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const booksPattern = [...BIBLE_BOOKS, 'Salmo'].sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
+  const booksPattern = [...BIBLE_BOOKS, 'Salmo', 'Ageo', 'El Cantar de los Cantares']
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegex)
+    .join('|');
   const explicitPattern = new RegExp(`^\\s*((?:[1-3]\\s*)?(?:${booksPattern}))\\s*(\\d{1,3})\\s*:\\s*(\\d{1,3})(?:\\s*[-–]\\s*(\\d{1,3}))?\\b`, 'i');
-  const headingPattern = new RegExp(`^(?:libro\\s+)?((?:[1-3]\\s*)?(?:${booksPattern}))(?:\\s+(?:cap[ií]tulo\\s+)?(\\d{1,3}))?$`, 'i');
+  const headingPattern = new RegExp(`^(?:libro\\s+)?((?:[1-3]\\s*)?(?:${booksPattern}))(?:\\s+(?:cap[ií]tulo\\s+)?(\\d{1,3}))?(?:\\s*\\1)?$`, 'i');
   const chapterPattern = /^(?:cap[ií]tulo\s+)?(\d{1,3})$/i;
   const versePattern = /^(\d{1,3})\s+(.+)$/;
   const passages: BiblePassage[] = [];
@@ -166,7 +213,12 @@ function extractEpubBlocks(html: Document) {
   return (blocks.length ? blocks.join('\n') : html.body.textContent ?? '').trim();
 }
 
-export async function extractEpubText(file: File) {
+interface EpubDocument {
+  path: string;
+  text: string;
+}
+
+async function readEpubDocuments(file: File): Promise<EpubDocument[]> {
   const zip = await JSZip.loadAsync(file);
   const containerFile = zip.file('META-INF/container.xml');
   let rootfile = '';
@@ -180,7 +232,7 @@ export async function extractEpubText(file: File) {
     rootfile = Object.keys(zip.files).find((path) => path.toLowerCase().endsWith('.opf')) ?? '';
   }
 
-  const documents: string[] = [];
+  let paths: string[] = [];
   if (rootfile && zip.file(rootfile)) {
     const opf = new DOMParser().parseFromString(await zip.file(rootfile)!.async('text'), 'application/xml');
     const manifest = new Map<string, string>();
@@ -192,29 +244,98 @@ export async function extractEpubText(file: File) {
     const spine = Array.from(opf.querySelectorAll('spine > itemref'))
       .map((item) => item.getAttribute('idref'))
       .filter((id): id is string => Boolean(id));
-    const paths = spine.map((id) => manifest.get(id)).filter((path): path is string => Boolean(path));
-    for (const path of paths) {
-      const resolved = resolveZipPath(rootfile, path);
-      const entry = zip.file(resolved);
-      if (!entry) continue;
-      const html = new DOMParser().parseFromString(await entry.async('text'), 'application/xhtml+xml');
-      documents.push(extractEpubBlocks(html));
-    }
+    paths = spine.map((id) => manifest.get(id)).filter((path): path is string => Boolean(path))
+      .map((path) => resolveZipPath(rootfile, path))
+      .filter((path) => Boolean(zip.file(path)));
   }
 
-  if (documents.length === 0) {
-    const paths = Object.keys(zip.files)
+  if (paths.length === 0) {
+    paths = Object.keys(zip.files)
       .filter((path) => /\.(x?html)$/i.test(path) && !/(nav|toc)/i.test(path))
       .sort();
-    for (const path of paths) {
-      const html = new DOMParser().parseFromString(await zip.file(path)!.async('text'), 'application/xhtml+xml');
-      documents.push(extractEpubBlocks(html));
-    }
   }
 
-  const text = documents.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const documents: EpubDocument[] = [];
+  for (const path of paths) {
+    const entry = zip.file(path);
+    if (!entry) continue;
+    documents.push({ path, text: await entry.async('text') });
+  }
+  return documents;
+}
+
+export async function extractEpubText(file: File) {
+  const documents = await readEpubDocuments(file);
+  const blocks = documents.map(({ text }) => {
+    const html = new DOMParser().parseFromString(text, 'application/xhtml+xml');
+    return extractEpubBlocks(html);
+  });
+  const text = blocks.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   if (!text) throw new Error('El EPUB no contiene texto legible.');
   return text;
+}
+
+function epubVerseText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.nodeValue ?? '';
+  if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+    return Array.from(node.childNodes).map(epubVerseText).join('');
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
+  const element = node as Element;
+  if (element.tagName.toLowerCase() === 'sup' || element.classList.contains('pageNum')) return '';
+  if (element.getAttribute('epub:type') === 'noteref') return '';
+  const content = Array.from(element.childNodes).map(epubVerseText).join('');
+  if (element.tagName.toLowerCase() === 'br') return '\n';
+  return /^(p|div|li|blockquote|h[1-6])$/i.test(element.tagName) ? `${content}\n` : content;
+}
+
+function extractEpubChapter(html: Document, profileId: string, sourceId: string) {
+  const title = html.querySelector('title')?.textContent?.trim() ?? '';
+  const titleReference = parseBibleReference(title) ?? parseBibleReference(`${title} 1`);
+  const markerElements = Array.from(html.querySelectorAll('span[id]'))
+    .filter((marker) => /^chapter\d+_verse\d+$/.test(marker.id));
+  if (!titleReference || markerElements.length === 0) return [];
+  const footnoteBoundary = html.querySelector('.groupFootnote');
+  const passages: BiblePassage[] = [];
+
+  markerElements.forEach((marker, index) => {
+    const match = marker.id.match(/^chapter(\d+)_verse(\d+)$/)!;
+    const range = html.createRange();
+    range.setStartAfter(marker);
+    const nextBoundary = markerElements[index + 1] ?? footnoteBoundary;
+    if (nextBoundary) range.setEndBefore(nextBoundary);
+    else range.setEnd(html.body, html.body.childNodes.length);
+
+    const content = epubVerseText(range.cloneContents()).replace(/\s+/g, ' ').trim();
+    if (content.length < 3) return;
+    const reference = `${titleReference.book} ${Number(match[1])}:${Number(match[2])}`;
+    passages.push({
+      id: makeId(),
+      profileId,
+      sourceId,
+      reference,
+      text: content,
+      search: normalizeSearch(`${reference} ${content}`)
+    });
+  });
+
+  return passages;
+}
+
+export async function extractEpubPassages(file: File, profileId: string, sourceId: string) {
+  const documents = await readEpubDocuments(file);
+  const passages: BiblePassage[] = [];
+  for (const document of documents) {
+    const html = new DOMParser().parseFromString(document.text, 'application/xhtml+xml');
+    passages.push(...extractEpubChapter(html, profileId, sourceId));
+  }
+  if (passages.length > 0) return passages;
+
+  const text = documents.map((document) => {
+    const html = new DOMParser().parseFromString(document.text, 'application/xhtml+xml');
+    return extractEpubBlocks(html);
+  }).join('\n');
+  return parsePassages(text, profileId, sourceId);
 }
 
 export async function importBibleFile(file: File, profileId: string) {
@@ -223,9 +344,10 @@ export async function importBibleFile(file: File, profileId: string) {
     throw new Error('Selecciona un archivo EPUB o RTF.');
   }
 
-  const text = extension === 'epub' ? await extractEpubText(file) : stripRtf(await file.text());
   const sourceId = makeId();
-  const passages = parsePassages(text, profileId, sourceId);
+  const passages = extension === 'epub'
+    ? await extractEpubPassages(file, profileId, sourceId)
+    : parsePassages(stripRtf(await file.text()), profileId, sourceId);
   if (passages.length === 0) throw new Error('No se encontraron citas o fragmentos utilizables en el archivo.');
 
   const source: BibleSource = {

@@ -129,7 +129,7 @@
       <div class="section-title-row">
         <div>
           <h3 id="bible-title">Biblia local</h3>
-          <p>Importa un EPUB o RTF para buscar citas sin conexión. El texto de cada cita sigue siendo opcional.</p>
+          <p>Importa un EPUB o RTF para buscar citas sin conexión. El EPUB ofrece referencias más precisas; el texto de cada cita sigue siendo opcional.</p>
         </div>
         <BookOpenText size={20} class="text-slate-400" />
       </div>
