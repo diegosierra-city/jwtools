@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import {
   bibleReferenceMatchScore,
   compareBibleReferences,
+  groupBiblePassageRange,
   normalizeSearch,
   parseBibleReference
 } from './bible-reference';
@@ -164,7 +165,7 @@ export async function listBiblePassages(profileId: string, query: string) {
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   const seen = new Set<string>();
 
-  return passages
+  const results = passages
     .map((passage) => {
       if (reference) {
         const score = bibleReferenceMatchScore(passage.reference, reference);
@@ -184,8 +185,9 @@ export async function listBiblePassages(profileId: string, query: string) {
     .sort((a, b) => b.score - a.score
       || (sourceOrder.get(a.passage.sourceId) ?? Number.MAX_SAFE_INTEGER) - (sourceOrder.get(b.passage.sourceId) ?? Number.MAX_SAFE_INTEGER)
       || compareBibleReferences(a.passage.reference, b.passage.reference))
-    .slice(0, reference ? 40 : 30)
     .map(({ passage }) => passage);
+
+  return (reference ? groupBiblePassageRange(results, reference) : results).slice(0, reference ? 40 : 30);
 }
 
 export async function removeBibleSource(profileId: string, sourceId: string) {

@@ -107,15 +107,18 @@
 
   <section class="time-card" aria-labelledby="time-title">
     <div class="time-card-top">
-      <div class="time-label"><Clock3 size={18} /><span id="time-title">Tiempo registrado</span></div>
+      <div class="time-label"><Clock3 size={18} /><span id="time-title">Total del mes</span></div>
       {#if selectedEntry}
-        <span class="saved-badge"><span></span>Guardado</span>
+        <span class="saved-badge"><span></span>Hoy guardado</span>
       {:else}
-        <span class="badge badge-slate">Sin registro</span>
+        <span class="badge badge-slate">Hoy sin registro</span>
       {/if}
     </div>
-    <p class="time-total tabular">{minutesToLabel(selectedMinutes)}</p>
-    <p class="time-caption">{selectedEntry?.note || (selectedEntry ? 'Sin notas para este día.' : 'Añade las horas y minutos de este día.')}</p>
+    <p class="time-total tabular">{minutesToLabel(monthMinutes)}</p>
+    <p class="time-caption">
+      <span>Hoy: <strong class="tabular">{minutesToLabel(selectedMinutes)}</strong></span>
+      <span class="time-note">{selectedEntry?.note || (selectedEntry ? 'Sin notas para este día.' : 'Añade las horas y minutos de este día.')}</span>
+    </p>
     <button class="btn btn-primary record-button" type="button" onclick={() => openEntry(selectedDate)}>
       <Plus size={19} />{selectedEntry ? 'Editar tiempo' : 'Registrar tiempo'}
     </button>
@@ -268,12 +271,21 @@
   .time-caption {
     position: relative;
     z-index: 1;
-    min-height: 20px;
+    display: grid;
+    gap: 3px;
     margin: 10px 0 0;
-    overflow: hidden;
     color: #bfdbfe;
     font-size: 13px;
     line-height: 19px;
+  }
+
+  .time-caption strong {
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .time-note {
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

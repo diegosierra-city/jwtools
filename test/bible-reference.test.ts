@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   bibleReferenceMatchScore,
   formatBibleReference,
+  groupBiblePassageRange,
   isCompleteBibleReference,
   normalizeSearch,
   parseBibleReference
@@ -57,6 +58,38 @@ describe('Bible references', () => {
     expect(bibleReferenceMatchScore('Génesis 1:1-3', query)).toBe(3);
     expect(bibleReferenceMatchScore('Génesis 1:2', query)).toBe(1);
     expect(bibleReferenceMatchScore('Génesis 1:4', query)).toBeNull();
+  });
+
+  test('groups individual verses into one selectable range passage', () => {
+    const passages = [
+      { id: 'v3', sourceId: 'source', reference: 'Mateo 5:3', text: 'Felices los que reconocen sus necesidades espirituales.', search: '' },
+      { id: 'v4', sourceId: 'source', reference: 'Mateo 5:4', text: 'Felices los que se lamentan, porque serán consolados.', search: '' }
+    ];
+    const grouped = groupBiblePassageRange(passages, parseBibleReference('Mateo 5:3-4')!);
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0].reference).toBe('Mateo 5:3-4');
+    expect(grouped[0].text).toBe('Felices los que reconocen sus necesidades espirituales. Felices los que se lamentan, porque serán consolados.');
+  });
+
+  test('prefers a stored range passage over its individual verses', () => {
+    const exact = { id: 'range', sourceId: 'source', reference: 'Mateo 5:3-4', text: 'Texto del rango.', search: '' };
+    const passages = [
+      { id: 'v3', sourceId: 'source', reference: 'Mateo 5:3', text: 'Versículo tres.', search: '' },
+      exact,
+      { id: 'v4', sourceId: 'source', reference: 'Mateo 5:4', text: 'Versículo cuatro.', search: '' }
+    ];
+    expect(groupBiblePassageRange(passages, parseBibleReference('Mateo 5:3-4')!)).toEqual([exact]);
+  });
+
+  test('keeps range groups separated by Bible source', () => {
+    const passages = [
+      { id: 'a3', sourceId: 'a', reference: 'Mateo 5:3', text: 'Texto A3.', search: '' },
+      { id: 'a4', sourceId: 'a', reference: 'Mateo 5:4', text: 'Texto A4.', search: '' },
+      { id: 'b3', sourceId: 'b', reference: 'Mateo 5:3', text: 'Texto B3.', search: '' },
+      { id: 'b4', sourceId: 'b', reference: 'Mateo 5:4', text: 'Texto B4.', search: '' }
+    ];
+    const grouped = groupBiblePassageRange(passages, parseBibleReference('Mateo 5:3-4')!);
+    expect(grouped.map((passage) => passage.text)).toEqual(['Texto A3. Texto A4.', 'Texto B3. Texto B4.']);
   });
 
   test('normalizes accents and whitespace for text search', () => {

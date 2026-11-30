@@ -92,6 +92,64 @@ export function bibleReferenceMatchScore(passageReference: string, query: BibleR
   return null;
 }
 
+export interface BiblePassageReference {
+  id: string;
+  sourceId: string;
+  reference: string;
+  text: string;
+  search: string;
+}
+
+export function groupBiblePassageRange<T extends BiblePassageReference>(passages: T[], query: BibleReference): T[] {
+  const queryVerse = query.verse;
+  if (queryVerse === null) return passages;
+  const queryEnd = query.endVerse ?? queryVerse;
+  if (queryEnd === queryVerse) return passages;
+
+  const groups = new Map<string, T[]>();
+  for (const passage of passages) {
+    const group = groups.get(passage.sourceId) ?? [];
+    group.push(passage);
+    groups.set(passage.sourceId, group);
+  }
+
+  return Array.from(groups.values()).map((group) => {
+    const exact = group.find((passage) => {
+      const parsed = parseBibleReference(passage.reference);
+      return parsed?.verse === queryVerse && (parsed.endVerse ?? parsed.verse) === queryEnd;
+    });
+    if (exact) return exact;
+
+    const covering = group.find((passage) => {
+      const parsed = parseBibleReference(passage.reference);
+      return parsed !== null && parsed.verse !== null && parsed.verse <= queryVerse && (parsed.endVerse ?? parsed.verse) >= queryEnd;
+    });
+    if (covering) return covering;
+
+    const verses = new Map<number, T>();
+    for (const passage of group) {
+      const parsed = parseBibleReference(passage.reference);
+      if (!parsed || parsed.verse === null || parsed.endVerse !== null) continue;
+      if (parsed.verse < queryVerse || parsed.verse > queryEnd) continue;
+      if (!verses.has(parsed.verse)) verses.set(parsed.verse, passage);
+    }
+
+    const ordered = Array.from(verses.entries()).sort(([left], [right]) => left - right);
+    if (ordered.length === 0) return group[0];
+    const firstVerse = ordered[0][0];
+    const lastVerse = ordered[ordered.length - 1][0];
+    const reference = formatBibleReference({ ...query, verse: firstVerse, endVerse: lastVerse === firstVerse ? null : lastVerse });
+    const text = ordered.map(([, passage]) => passage.text.trim()).filter(Boolean).join(' ');
+    return {
+      ...ordered[0][1],
+      id: `${ordered[0][1].sourceId}:${reference}`,
+      reference,
+      text,
+      search: normalizeSearch(`${reference} ${text}`)
+    };
+  });
+}
+
 export function compareBibleReferences(left: string, right: string) {
   const a = parseBibleReference(left);
   const b = parseBibleReference(right);

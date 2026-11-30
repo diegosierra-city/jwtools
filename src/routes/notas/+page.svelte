@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowLeft, Bold, BookOpen, BookOpenText as Bible, Check, ChevronRight, CircleHelp, Clock3, CloudCheck, FolderPlus, Italic, List, Mic, Plus, Save, Search, Share2, SquarePen, StopCircle, Trash2, X } from '@lucide/svelte';
+  import { ArrowLeft, Bold, BookOpen, BookOpenText as Bible, Check, ChevronRight, Clock3, CloudCheck, FolderPlus, Italic, List, ListOrdered, Mic, Plus, Save, Search, Share2, SquarePen, Trash2, X } from '@lucide/svelte';
   import DOMPurify from 'dompurify';
   import { tick, untrack } from 'svelte';
   import { isCompleteBibleReference } from '../../lib/bible-reference';
@@ -61,6 +61,7 @@ let editorContext: EditorContext | null = null;
   let savedRange = $state<Range | null>(null);
   let editor = $state<HTMLDivElement>();
   let quickMenu = $state<{ x: number; y: number } | null>(null);
+  let formatState = $state({ h2: false, h3: false, bold: false, italic: false, unorderedList: false, orderedList: false });
   let pressTimer: ReturnType<typeof setTimeout> | undefined;
   let listening = $state(false);
   let dictationStarting = $state(false);
@@ -409,6 +410,39 @@ let editorContext: EditorContext | null = null;
     if (!selection?.rangeCount || !editor) return;
     const range = selection.getRangeAt(0);
     if (editor.contains(range.commonAncestorContainer)) savedRange = range.cloneRange();
+    if (quickMenu) updateFormatState();
+  }
+
+  function currentSelectionElement() {
+    const selection = window.getSelection();
+    let node: Node | null = null;
+    if (selection?.rangeCount && editor?.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+      const range = selection.getRangeAt(0);
+      node = range.startContainer === editor ? editor.childNodes[range.startOffset] ?? editor : range.startContainer;
+    } else if (savedRange && editor?.contains(savedRange.commonAncestorContainer)) {
+      node = savedRange.startContainer === editor ? editor.childNodes[savedRange.startOffset] ?? editor : savedRange.startContainer;
+    }
+    if (!node) return null;
+    return node instanceof Element ? node : node.parentElement;
+  }
+
+  function updateFormatState() {
+    const element = currentSelectionElement();
+    if (!editor || !element || !editor.contains(element)) {
+      formatState = { h2: false, h3: false, bold: false, italic: false, unorderedList: false, orderedList: false };
+      return;
+    }
+    const heading = element.closest('h2, h3');
+    const list = element.closest('ul, ol');
+    const inlineBold = !!element.closest('b, strong');
+    formatState = {
+      h2: heading?.tagName === 'H2',
+      h3: heading?.tagName === 'H3',
+      bold: inlineBold || (!heading && document.queryCommandState('bold')),
+      italic: !!element.closest('i, em') || (!heading && document.queryCommandState('italic')),
+      unorderedList: list?.tagName === 'UL',
+      orderedList: list?.tagName === 'OL'
+    };
   }
 
   function restoreSelection() {
@@ -429,7 +463,7 @@ let editorContext: EditorContext | null = null;
     }
   }
 
-  function format(command: 'bold' | 'italic' | 'insertUnorderedList') {
+  function format(command: 'bold' | 'italic' | 'insertUnorderedList' | 'insertOrderedList') {
     rememberSelection();
     restoreSelection();
     document.execCommand(command);
@@ -441,9 +475,12 @@ let editorContext: EditorContext | null = null;
   function addHeading(level: 'h2' | 'h3') {
     rememberSelection();
     restoreSelection();
-    document.execCommand('formatBlock', false, level);
+    const currentHeading = currentSelectionElement()?.closest('h2, h3');
+    const nextBlock = currentHeading?.tagName.toLowerCase() === level ? 'p' : level;
+    document.execCommand('formatBlock', false, nextBlock);
     editorHtml = sanitize(editor?.innerHTML ?? '');
     markDirty();
+    quickMenu = null;
   }
 
   function openCitation() {
@@ -705,7 +742,8 @@ let editorContext: EditorContext | null = null;
   function handleContextMenu(event: MouseEvent) {
     event.preventDefault();
     rememberSelection();
-    quickMenu = { x: Math.min(event.clientX, window.innerWidth - 292), y: Math.min(event.clientY, window.innerHeight - 210) };
+    updateFormatState();
+    quickMenu = { x: Math.max(12, Math.min(event.clientX, window.innerWidth - 292)), y: Math.max(12, Math.min(event.clientY, window.innerHeight - 320)) };
   }
 
   function handleTouchStart(event: PointerEvent) {
@@ -713,7 +751,8 @@ let editorContext: EditorContext | null = null;
     if (pressTimer) clearTimeout(pressTimer);
     pressTimer = setTimeout(() => {
       rememberSelection();
-      quickMenu = { x: Math.min(event.clientX, window.innerWidth - 292), y: Math.min(event.clientY, window.innerHeight - 210) };
+      updateFormatState();
+      quickMenu = { x: Math.max(12, Math.min(event.clientX, window.innerWidth - 292)), y: Math.max(12, Math.min(event.clientY, window.innerHeight - 320)) };
     }, 520);
   }
 
@@ -785,24 +824,11 @@ let editorContext: EditorContext | null = null;
       <header class="editor-header">
         <button class="back-button" type="button" onclick={() => (mobileList = true)}><ArrowLeft size={19} />Notas</button>
         <div class="save-indicator" class:saving={saveStatus === 'Guardando…'}><CloudCheck size={16} /><span>{saveStatus}</span></div>
-        <div class="editor-header-actions"><button class="icon-btn" type="button" aria-label="Compartir nota" onclick={() => void shareNote()}><Share2 size={18} /></button><button class="icon-btn" type="button" aria-label="Eliminar nota" onclick={() => void removeCurrentNote()}><Trash2 size={18} /></button></div>
+        <div class="editor-header-actions"><button class="icon-btn" type="button" aria-label="Compartir nota" onclick={() => void shareNote()}><Share2 size={18} /></button><button class="icon-btn delete-note-button" type="button" aria-label="Eliminar nota" title="Eliminar nota" onclick={() => void removeCurrentNote()}><Trash2 size={19} /></button></div>
       </header>
       <div class="editor-meta">
         <label><span class="sr-only">Categoría de la nota</span><select class="category-select" bind:value={editorCategory} onchange={markDirty}><option value="">Sin categoría</option>{#each categories as category (category.id)}<option value={category.id}>{category.name}</option>{/each}</select></label>
         <button class="manual-save" type="button" onclick={() => void manualSave()}><Save size={15} />Guardar</button>
-      </div>
-      <div class="editor-toolbar scroll-row" role="toolbar" aria-label="Formato de la nota">
-        <button class="tool-button" type="button" onclick={() => addHeading('h2')}><span class="tool-h2">H2</span>Subtítulo</button>
-        <button class="tool-button" type="button" onclick={() => addHeading('h3')}><span class="tool-h3">H3</span>Sección</button>
-        <button class="tool-button" type="button" onclick={openCitation}><Bible size={17} />Cita bíblica</button>
-        <button class="tool-button dictation" class:listening type="button" onclick={startDictation} disabled={dictationStarting} aria-pressed={listening}>{#if dictationStarting}<Mic size={17} />Solicitando…{:else if listening}<StopCircle size={17} />Detener{:else}<Mic size={17} />Dictar{/if}</button>
-        <button class="tool-button microphone-help" type="button" onclick={openDictationHelp} aria-label="Ayuda con permisos y micrófono" title="Ayuda con permisos y micrófono"><CircleHelp size={17} /></button>
-      </div>
-      <div class="format-toolbar" role="toolbar" aria-label="Estilos de texto">
-        <button class="icon-btn" type="button" aria-label="Negrita" onclick={() => format('bold')}><Bold size={18} /></button>
-        <button class="icon-btn" type="button" aria-label="Cursiva" onclick={() => format('italic')}><Italic size={18} /></button>
-        <button class="icon-btn" type="button" aria-label="Lista con viñetas" onclick={() => format('insertUnorderedList')}><List size={19} /></button>
-        <span class="format-hint">Selecciona texto para dar formato</span>
       </div>
       <div class="editor-body">
         <input class="note-title" bind:value={editorTitle} oninput={markDirty} placeholder="Título de la nota" maxlength="160" aria-label="Título de la nota" />
@@ -821,7 +847,15 @@ let editorContext: EditorContext | null = null;
     <div class="quick-menu-heading"><span>Acciones rápidas</span><button class="icon-btn" type="button" aria-label="Cerrar acciones" onclick={() => (quickMenu = null)}><X size={16} /></button></div>
     <button type="button" role="menuitem" onclick={openCitation}><Bible size={18} /><span><strong>Insertar cita bíblica</strong><small>Buscar o escribir una referencia</small></span><ChevronRight size={16} /></button>
     <button type="button" role="menuitem" onclick={startDictation} disabled={dictationStarting}><Mic size={18} /><span><strong>{dictationStarting ? 'Solicitando permiso…' : listening ? 'Detener dictado' : 'Activar dictado por voz'}</strong><small>La voz se inserta como texto</small></span><ChevronRight size={16} /></button>
-    <div class="quick-styles"><span>Estilos</span><button type="button" aria-label="Negrita" onclick={() => format('bold')}><Bold size={17} /></button><button type="button" aria-label="Cursiva" onclick={() => format('italic')}><Italic size={17} /></button></div>
+    <div class="quick-styles" role="group" aria-label="Estilos de texto">
+      <span>Estilos</span>
+      <button type="button" class:active={formatState.h2} aria-pressed={formatState.h2} aria-label={formatState.h2 ? 'Quitar subtítulo H2' : 'Aplicar subtítulo H2'} title="Subtítulo H2" onclick={() => addHeading('h2')}>H2</button>
+      <button type="button" class:active={formatState.h3} aria-pressed={formatState.h3} aria-label={formatState.h3 ? 'Quitar sección H3' : 'Aplicar sección H3'} title="Sección H3" onclick={() => addHeading('h3')}>H3</button>
+      <button type="button" class:active={formatState.bold} aria-pressed={formatState.bold} aria-label="Negrita" title="Negrita" onclick={() => format('bold')}><Bold size={17} /></button>
+      <button type="button" class:active={formatState.italic} aria-pressed={formatState.italic} aria-label="Cursiva" title="Cursiva" onclick={() => format('italic')}><Italic size={17} /></button>
+      <button type="button" class:active={formatState.unorderedList} aria-pressed={formatState.unorderedList} aria-label="Lista con viñetas" title="Lista con viñetas" onclick={() => format('insertUnorderedList')}><List size={17} /></button>
+      <button type="button" class:active={formatState.orderedList} aria-pressed={formatState.orderedList} aria-label="Lista numerada" title="Lista numerada" onclick={() => format('insertOrderedList')}><ListOrdered size={17} /></button>
+    </div>
   </div>
 {/if}
 
@@ -900,6 +934,7 @@ let editorContext: EditorContext | null = null;
 
 <style>
   .notes-layout {
+    --notes-editor-height: calc(100dvh - 202px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     display: grid;
     gap: 18px;
     align-items: start;
@@ -908,8 +943,11 @@ let editorContext: EditorContext | null = null;
   .notes-sidebar {
     display: flex;
     min-width: 0;
+    max-height: var(--notes-editor-height);
     flex-direction: column;
     gap: 13px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 16px;
   }
 
@@ -1113,12 +1151,23 @@ let editorContext: EditorContext | null = null;
 
   .editor-card {
     min-width: 0;
+    height: var(--notes-editor-height);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
   .editor-card > :global(.empty-state) {
-    min-height: 480px;
+    min-height: 100%;
+    flex: 1;
     border: 0;
+  }
+
+  .editor-header,
+  .editor-meta,
+  .editor-footer {
+    flex: none;
   }
 
   .editor-header {
@@ -1154,6 +1203,15 @@ let editorContext: EditorContext | null = null;
     height: 44px;
   }
 
+  .delete-note-button {
+    color: #dc2626;
+  }
+
+  .delete-note-button:hover:not(:disabled) {
+    color: #b91c1c;
+    background: #fef2f2;
+  }
+
   .editor-meta {
     justify-content: space-between;
     gap: 10px;
@@ -1183,68 +1241,6 @@ let editorContext: EditorContext | null = null;
     background: transparent;
     font-size: 11px;
     font-weight: 600;
-  }
-
-  .editor-toolbar {
-    gap: 5px;
-    margin: 8px 0 0;
-    padding: 8px 14px;
-  }
-
-  .tool-button {
-    min-height: 44px;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 6px;
-    border: 0;
-    border-radius: 9px;
-    padding: 7px 10px;
-    color: #334155;
-    background: #f1f5f9;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .tool-h2 {
-    color: #1e3a8a;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .tool-h3 {
-    color: #475569;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .tool-button.dictation {
-    color: #1e3a8a;
-    background: #dbeafe;
-  }
-
-  .tool-button.dictation.listening {
-    color: #991b1b;
-    background: #fee2e2;
-  }
-
-  .tool-button.microphone-help {
-    width: 44px;
-    justify-content: center;
-    padding-inline: 0;
-    color: #64748b;
-    background: transparent;
-  }
-
-  .tool-button.microphone-help:hover {
-    background: #f1f5f9;
-  }
-
-  .tool-button:disabled,
-  .quick-menu > button:disabled {
-    opacity: 0.6;
-    cursor: wait;
   }
 
   .microphone-status {
@@ -1336,31 +1332,18 @@ let editorContext: EditorContext | null = null;
     margin: 20px 0 0;
   }
 
-  .format-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    border-block: 1px solid #f1f5f9;
-    padding: 4px 13px;
-  }
-
-  .format-toolbar .icon-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .format-hint {
-    margin-left: auto;
-    color: #64748b;
-    font-size: 10px;
-  }
-
   .editor-body {
-    padding: 24px 22px 50px;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 18px 22px 20px;
   }
 
   .note-title {
     width: 100%;
+    flex: none;
     border: 0;
     outline: 0;
     padding: 0;
@@ -1377,6 +1360,7 @@ let editorContext: EditorContext | null = null;
   }
 
   .reading-meta {
+    flex: none;
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 10px;
@@ -1385,8 +1369,12 @@ let editorContext: EditorContext | null = null;
   }
 
   .rich-editor {
-    min-height: 400px;
-    margin-top: 24px;
+    min-height: 0;
+    flex: 1;
+    margin-top: 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     color: #334155;
     font-size: 15px;
     line-height: 1.85;
@@ -1553,8 +1541,9 @@ let editorContext: EditorContext | null = null;
   .quick-menu {
     position: fixed;
     z-index: 80;
-    width: 280px;
-    overflow: hidden;
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 15px;
     padding: 6px;
@@ -1599,6 +1588,11 @@ let editorContext: EditorContext | null = null;
     background: rgba(255, 255, 255, 0.09);
   }
 
+  .quick-menu > button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
   .quick-menu > button > span {
     min-width: 0;
     flex: 1;
@@ -1622,22 +1616,22 @@ let editorContext: EditorContext | null = null;
   }
 
   .quick-styles {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     margin-top: 5px;
     padding: 7px 5px 1px;
   }
 
   .quick-styles span {
-    margin-right: auto;
+    grid-column: 1 / -1;
     color: #bfdbfe;
     font-size: 10px;
   }
 
   .quick-styles button {
-    width: 44px;
+    width: 100%;
     height: 44px;
     display: grid;
     place-items: center;
@@ -1645,6 +1639,21 @@ let editorContext: EditorContext | null = null;
     border-radius: 7px;
     color: #fff;
     background: rgba(255, 255, 255, 0.08);
+    font-weight: 700;
+  }
+
+  .quick-styles button:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .quick-styles button[aria-pressed='true'] {
+    color: #172554;
+    background: #99f6e4;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+  }
+
+  .quick-styles button[aria-pressed='true']:hover {
+    background: #5eead4;
   }
 
   .citation-source {
@@ -1793,11 +1802,57 @@ let editorContext: EditorContext | null = null;
     .notes-sidebar {
       position: sticky;
       top: 92px;
-      max-height: calc(100dvh - 120px);
+      max-height: var(--notes-editor-height);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .notes-layout {
+      --notes-editor-height: calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     }
 
-    .editor-card {
-      min-height: 720px;
+    .notes-sidebar {
+      top: 96px;
+    }
+  }
+
+  @media (max-height: 600px) {
+    .editor-header {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+
+    .editor-meta {
+      padding: 0 12px;
+    }
+
+    .category-select,
+    .manual-save {
+      min-height: 40px;
+    }
+
+    .editor-footer,
+    .reading-meta {
+      display: none;
+    }
+
+    .editor-body {
+      padding: 8px 16px 10px;
+    }
+
+    .note-title {
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .rich-editor {
+      margin-top: 8px;
+    }
+  }
+
+  @media (max-height: 420px) {
+    .editor-meta {
+      display: none;
     }
   }
 </style>
