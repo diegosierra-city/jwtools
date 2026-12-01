@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { addDays, expectedMonthMinutes, formatLongDate, formatMonthYear, formatShortDate, fromDateKey, getMonthGrid, getWeekDays, initials, minutesToLabel, startOfWeek, toDateKey, totalMinutes } from '../src/lib/dates';
+import { addDays, expectedMonthMinutes, expectedServiceYearMinutes, formatLongDate, formatMonthYear, formatShortDate, formatShortMonth, fromDateKey, getMonthGrid, getServiceYear, getWeekDays, initials, isPastMonth, minutesToLabel, startOfWeek, toDateKey, totalMinutes } from '../src/lib/dates';
 
 describe('local calendar dates', () => {
   test('uses the local calendar day instead of a UTC shift', () => {
@@ -56,6 +56,32 @@ describe('time and label helpers', () => {
 
   test('uses the actual day count for leap-year months', () => {
     expect(expectedMonthMinutes(3000, new Date(2028, 1, 1), new Date(2028, 1, 28))).toBe(2897);
+  });
+
+  test('builds the service year from September through August', () => {
+    const serviceYear = getServiceYear(new Date(2026, 11, 1));
+    expect(serviceYear.label).toBe('2026–2027');
+    expect(serviceYear.months.map(toDateKey)).toEqual([
+      '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01',
+      '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01',
+      '2027-05-01', '2027-06-01', '2027-07-01', '2027-08-01'
+    ]);
+    expect(getServiceYear(new Date(2026, 7, 31)).label).toBe('2025–2026');
+    expect(getServiceYear(new Date(2026, 8, 1)).label).toBe('2026–2027');
+  });
+
+  test('prorates the annual goal through elapsed service months', () => {
+    const today = new Date(2026, 11, 26);
+    expect(expectedServiceYearMinutes(3000, today, today)).toBe(11516);
+    expect(expectedServiceYearMinutes(3000, new Date(2027, 7, 31), new Date(2027, 8, 1))).toBe(36000);
+  });
+
+  test('identifies past months and short month labels', () => {
+    const today = new Date(2026, 11, 1);
+    expect(isPastMonth(new Date(2026, 10, 1), today)).toBe(true);
+    expect(isPastMonth(new Date(2026, 11, 1), today)).toBe(false);
+    expect(isPastMonth(new Date(2027, 0, 1), today)).toBe(false);
+    expect(formatShortMonth(new Date(2026, 10, 1))).toBe('nov');
   });
 
   test('builds initials from the first two names', () => {

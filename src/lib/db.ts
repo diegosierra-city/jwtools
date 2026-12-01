@@ -10,6 +10,7 @@ import type {
   BiblePassage,
   BibleSource,
   MapLocation,
+  MonthTotal,
   Note,
   NoteCategory,
   Profile,
@@ -35,6 +36,7 @@ export function makeId() {
 class ToolsDatabase extends Dexie {
   profiles!: Table<Profile, string>;
   timeEntries!: Table<TimeEntry, string>;
+  monthTotals!: Table<MonthTotal, string>;
   revisitCategories!: Table<RevisitCategory, string>;
   revisits!: Table<Revisit, string>;
   studies!: Table<Study, string>;
@@ -62,6 +64,9 @@ class ToolsDatabase extends Dexie {
       bibleSources: 'id, profileId, name, importedAt',
       biblePassages: 'id, profileId, sourceId, reference, [profileId+reference]'
     });
+    this.version(2).stores({
+      monthTotals: 'id, profileId, month, [profileId+month]'
+    });
   }
 }
 
@@ -72,8 +77,10 @@ export async function listTimeEntries(profileId: string) {
 }
 
 export async function saveTimeEntry(entry: TimeEntry) {
-  return db.transaction('rw', db.profiles, db.timeEntries, async () => {
+  return db.transaction('rw', db.profiles, db.timeEntries, db.monthTotals, async () => {
     if (!(await db.profiles.get(entry.profileId))) throw new Error('El perfil ya no existe.');
+    const manualTotal = await db.monthTotals.where('[profileId+month]').equals([entry.profileId, entry.date.slice(0, 7)]).first();
+    if (manualTotal) throw new Error('Este mes tiene un total mensual. Elimínalo antes de registrar horas por día.');
     const sameDay = await db.timeEntries.where('[profileId+date]').equals([entry.profileId, entry.date]).toArray();
     const current = sameDay.find((item) => item.id === entry.id) ?? sameDay[0];
     const saved = current ? { ...entry, id: current.id } : entry;
@@ -85,6 +92,29 @@ export async function saveTimeEntry(entry: TimeEntry) {
 
 export async function deleteTimeEntry(id: string) {
   await db.timeEntries.delete(id);
+}
+
+export async function listMonthTotals(profileId: string) {
+  return db.monthTotals.where('profileId').equals(profileId).toArray();
+}
+
+export async function saveMonthTotal(total: MonthTotal) {
+  return db.transaction('rw', db.profiles, db.timeEntries, db.monthTotals, async () => {
+    if (!(await db.profiles.get(total.profileId))) throw new Error('El perfil ya no existe.');
+    const dailyCount = await db.timeEntries
+      .where('[profileId+date]')
+      .between([total.profileId, `${total.month}-01`], [total.profileId, `${total.month}-31`], true, true)
+      .count();
+    if (dailyCount > 0) throw new Error('Este mes ya tiene registros diarios. No se puede guardar un total mensual.');
+    const current = await db.monthTotals.where('[profileId+month]').equals([total.profileId, total.month]).first();
+    const saved = current ? { ...total, id: current.id } : total;
+    await db.monthTotals.put(saved);
+    return saved;
+  });
+}
+
+export async function deleteMonthTotal(id: string) {
+  await db.monthTotals.delete(id);
 }
 
 export async function listRevisits(profileId: string) {
@@ -203,6 +233,7 @@ export async function deleteProfileData(profileId: string) {
     [
       db.profiles,
       db.timeEntries,
+      db.monthTotals,
       db.revisitCategories,
       db.revisits,
       db.studies,
@@ -216,6 +247,7 @@ export async function deleteProfileData(profileId: string) {
     ],
     async () => {
       await db.timeEntries.where('profileId').equals(profileId).delete();
+      await db.monthTotals.where('profileId').equals(profileId).delete();
       await db.revisitCategories.where('profileId').equals(profileId).delete();
       await db.revisits.where('profileId').equals(profileId).delete();
       await db.studies.where('profileId').equals(profileId).delete();

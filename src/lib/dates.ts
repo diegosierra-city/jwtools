@@ -46,6 +46,10 @@ export function formatMonthYear(date: Date) {
   return sentenceCase(new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(date));
 }
 
+export function formatShortMonth(date: Date) {
+  return sentenceCase(new Intl.DateTimeFormat('es', { month: 'short' }).format(date)).replace('.', '');
+}
+
 export function formatLongDate(date: Date) {
   return sentenceCase(new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(date));
 }
@@ -99,6 +103,25 @@ export function expectedMonthMinutes(goalMinutes: number, monthDate: Date, today
   const monthDifference = (today.getFullYear() - year) * 12 + today.getMonth() - month;
   const elapsedDays = monthDifference < 0 ? 0 : monthDifference > 0 ? daysInMonth : today.getDate();
   return Math.round(goalMinutes * elapsedDays / daysInMonth);
+}
+
+export function getServiceYear(date: Date) {
+  const startYear = date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1;
+  const months = Array.from({ length: 12 }, (_, index) => new Date(startYear, 8 + index, 1));
+  return {
+    startYear,
+    endYear: startYear + 1,
+    label: `${startYear}–${startYear + 1}`,
+    months
+  };
+}
+
+export function expectedServiceYearMinutes(goalMinutes: number, date: Date, today = new Date()) {
+  return getServiceYear(date).months.reduce((sum, month) => sum + expectedMonthMinutes(goalMinutes, month, today), 0);
+}
+
+export function isPastMonth(date: Date, today = new Date()) {
+  return date.getFullYear() < today.getFullYear() || (date.getFullYear() === today.getFullYear() && date.getMonth() < today.getMonth());
 }
 
 export function initials(name: string) {

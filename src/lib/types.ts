@@ -17,6 +17,15 @@ export interface TimeEntry {
   note: string;
 }
 
+export interface MonthTotal {
+  id: string;
+  profileId: string;
+  month: string;
+  hours: number;
+  minutes: number;
+  note: string;
+}
+
 export interface RevisitCategory {
   id: string;
   profileId: string;
@@ -119,6 +128,7 @@ export interface BiblePassage {
 
 export interface ProfileData {
   timeEntries: TimeEntry[];
+  monthTotals: MonthTotal[];
   revisitCategories: RevisitCategory[];
   revisits: Revisit[];
   studies: Study[];
