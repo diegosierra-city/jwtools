@@ -6,6 +6,11 @@ export interface Profile {
   createdAt: string;
 }
 
+export interface RecordedVisit {
+  id: string;
+  name: string;
+}
+
 export interface TimeEntry {
   id: string;
   profileId: string;
@@ -15,6 +20,8 @@ export interface TimeEntry {
   publications: number;
   videos: number;
   note: string;
+  visitedStudies?: RecordedVisit[];
+  visitedRevisits?: RecordedVisit[];
 }
 
 export interface MonthTotal {

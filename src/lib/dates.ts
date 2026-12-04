@@ -117,7 +117,7 @@ export function getServiceYear(date: Date) {
 }
 
 export function expectedServiceYearMinutes(goalMinutes: number, date: Date, today = new Date()) {
-  return getServiceYear(date).months.reduce((sum, month) => sum + expectedMonthMinutes(goalMinutes, month, today), 0);
+  return getServiceYear(date).months.filter((month) => isPastMonth(month, today)).length * goalMinutes;
 }
 
 export function isPastMonth(date: Date, today = new Date()) {

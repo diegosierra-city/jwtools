@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { ArrowLeft, ArrowRight, CalendarCheck2, CalendarRange, Check, Clock3, PencilLine, Plus, Target, Trash2 } from '@lucide/svelte';
+  import { ArrowLeft, ArrowRight, BookOpen, CalendarCheck2, CalendarRange, Check, Clock3, PencilLine, Plus, Target, Trash2 } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { deleteMonthTotal, listMonthTotals, listTimeEntries, makeId, saveMonthTotal as persistMonthTotal } from '../../lib/db';
   import { expectedMonthMinutes, expectedServiceYearMinutes, formatLongDate, formatMonthYear, formatShortDate, formatShortMonth, fromDateKey, getMonthGrid, getServiceYear, isPastMonth, isSameDay, isSameMonth, minutesToLabel, monthKey, toDateKey, totalMinutes } from '../../lib/dates';
   import { activeProfile, notify, updateProfile } from '../../lib/stores/app';
   import type { MonthTotal, TimeEntry } from '../../lib/types';
+  import { countMonthlyStudents } from '../../lib/time-entries';
   import EmptyState from '../../lib/components/EmptyState.svelte';
   import Modal from '../../lib/components/Modal.svelte';
   import TimeEntryModal from '../../lib/components/TimeEntryModal.svelte';
@@ -60,6 +61,7 @@
   const total = $derived(selectedMonthTotal ? totalMinutes(selectedMonthTotal) : dailyMonthMinutes);
   const usesManualTotal = $derived(Boolean(selectedMonthTotal));
   const activeDays = $derived(monthEntries.length);
+  const monthlyStudents = $derived(countMonthlyStudents(entries, $activeProfile?.id ?? '', currentMonth));
   const goalMinutes = $derived(($activeProfile?.monthlyGoal ?? 50) * 60);
   const isFutureMonth = $derived(monthKey(new Date()) < currentMonth);
   const expectedToDate = $derived(expectedMonthMinutes(goalMinutes, monthDate));
@@ -92,7 +94,7 @@
     };
   }));
   const pastMonths = $derived(serviceYearMonths.filter((month) => month.isPast));
-  const yearTotal = $derived(serviceYearMonths.reduce((sum, month) => sum + month.minutes, 0));
+  const yearTotal = $derived(pastMonths.reduce((sum, month) => sum + month.minutes, 0));
   const yearExpected = $derived(expectedServiceYearMinutes(goalMinutes, today, today));
   const yearDifference = $derived(yearTotal - yearExpected);
   const yearPaceState = $derived(yearDifference < 0 ? 'behind' : yearDifference > 0 ? 'ahead' : 'on-track');
@@ -264,6 +266,11 @@
         <div class="pace-stat" class:behind={paceState === 'behind'} class:ahead={paceState === 'ahead'} class:on-track={paceState === 'on-track'} class:future={paceState === 'future'}><span class="stat-icon"><Clock3 size={18} /></span><span><strong class:tabular={paceState !== 'on-track'}>{paceValue}</strong><small>{paceLabel}</small></span></div>
         <div><span class="stat-icon mint">{#if usesManualTotal}<CalendarRange size={18} />{:else}<CalendarCheck2 size={18} />{/if}</span><span><strong class:tabular={!usesManualTotal}>{usesManualTotal ? 'Mensual' : activeDays}</strong><small>{usesManualTotal ? 'Sin detalle diario' : activeDays === 1 ? 'Día activo' : 'Días activos'}</small></span></div>
       </div>
+      <div class="student-summary">
+        <BookOpen size={20} aria-hidden="true" />
+        <div><span>Estudiantes visitados</span><small>{usesManualTotal ? 'Sin detalle de visitas en el total mensual.' : 'Cada estudiante cuenta una vez al mes.'}</small></div>
+        <strong class="tabular" aria-label={usesManualTotal ? 'Sin detalle de estudiantes' : `${monthlyStudents} estudiantes distintos visitados`}>{usesManualTotal ? '—' : monthlyStudents}</strong>
+      </div>
     </div>
   </section>
 
@@ -277,7 +284,7 @@
         {#each sortedEntries as entry (entry.id)}
           <button class="record-row" type="button" onclick={() => openEntry(fromDateKey(entry.date))}>
             <span class="record-date"><strong class="tabular">{fromDateKey(entry.date).getDate()}</strong><small>{formatShortDate(entry.date).split(' ')[1]}</small></span>
-            <span class="record-copy"><strong>{formatLongDate(fromDateKey(entry.date))}</strong><small>{entry.note || 'Sin notas'}</small></span>
+            <span class="record-copy"><strong>{formatLongDate(fromDateKey(entry.date))}</strong><small>{entry.note || 'Sin notas'}</small>{#if entry.visitedStudies?.length || entry.visitedRevisits?.length}<small>{entry.visitedStudies?.length ?? 0} estudios · {entry.visitedRevisits?.length ?? 0} revisitas</small>{/if}</span>
             <span class="record-time tabular">{minutesToLabel(totalMinutes(entry))}</span>
             <PencilLine size={16} class="text-slate-400" />
           </button>
@@ -297,7 +304,7 @@
       <div class="year-heading">
         <span class="summary-label">Año de servicio {serviceYear.label}</span>
         <h2 id="year-total-title" class="tabular">{minutesToLabel(yearTotal)}</h2>
-        <p>Total acumulado de septiembre a agosto.</p>
+        <p>Acumulado de meses terminados. No incluye el mes actual.</p>
       </div>
       <button class="year-goal-chip" type="button" onclick={() => (goalOpen = true)}><Target size={15} />Meta anual: {yearGoal / 60} h</button>
       <div class="year-pace" class:behind={yearPaceState === 'behind'} class:ahead={yearPaceState === 'ahead'} class:on-track={yearPaceState === 'on-track'}>
@@ -306,7 +313,7 @@
       </div>
       <div class="year-progress-label"><span>Progreso anual</span><strong class="tabular">{yearProgress}%</strong></div>
       <div class="progress-track" role="progressbar" aria-label="Progreso anual" aria-valuemin="0" aria-valuemax="100" aria-valuenow={yearProgress} aria-valuetext={`${yearProgress}% de la meta anual`}><span style={`width:${yearProgress}%`}></span></div>
-      <div class="year-meta"><span>Esperado a hoy: <strong class="tabular">{minutesToLabel(yearExpected)}</strong></span><span>Meta: <strong class="tabular">{minutesToLabel(yearGoal)}</strong></span></div>
+      <div class="year-meta"><span>Esperado en meses terminados: <strong class="tabular">{minutesToLabel(yearExpected)}</strong></span><span>Meta: <strong class="tabular">{minutesToLabel(yearGoal)}</strong></span></div>
     </div>
     <div class="past-months">
       <div class="past-months-heading"><h3>Meses del pasado</h3><span class="tabular">{pastMonths.length}</span></div>
@@ -1114,6 +1121,44 @@
     color: #64748b;
     font-size: 10px;
     line-height: 14px;
+  }
+
+  .student-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    color: #1e3a8a;
+  }
+
+  .student-summary :global(svg) {
+    flex: none;
+  }
+
+  .student-summary > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .student-summary span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .student-summary small {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .student-summary strong {
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .section-heading-row {

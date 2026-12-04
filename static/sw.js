@@ -1,5 +1,5 @@
 const BASE_PATH = '/jw-tools/';
-const CACHE_NAME = 'jw-tools-v0.5.3';
+const CACHE_NAME = 'jw-tools-v0.5.4';
 const CORE = [
   '/jw-tools/',
   '/jw-tools/index.html',

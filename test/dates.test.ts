@@ -70,10 +70,26 @@ describe('time and label helpers', () => {
     expect(getServiceYear(new Date(2026, 8, 1)).label).toBe('2026–2027');
   });
 
-  test('prorates the annual goal through elapsed service months', () => {
-    const today = new Date(2026, 11, 26);
-    expect(expectedServiceYearMinutes(3000, today, today)).toBe(11516);
+  test('counts only completed months toward the annual expected goal', () => {
+    for (const day of [1, 26, 31]) {
+      const today = new Date(2026, 11, day);
+      expect(expectedServiceYearMinutes(3000, today, today)).toBe(9000);
+    }
     expect(expectedServiceYearMinutes(3000, new Date(2027, 7, 31), new Date(2027, 8, 1))).toBe(36000);
+    expect(expectedServiceYearMinutes(3000, new Date(2027, 8, 1), new Date(2026, 11, 1))).toBe(0);
+  });
+
+  test('changes the annual expected goal only after a month closes', () => {
+    for (const [date, completedMonths] of [
+      [new Date(2026, 8, 1), 0],
+      [new Date(2026, 8, 30), 0],
+      [new Date(2026, 9, 1), 1],
+      [new Date(2027, 0, 1), 4],
+      [new Date(2027, 7, 31), 11],
+      [new Date(2027, 8, 1), 0]
+    ] as const) {
+      expect(expectedServiceYearMinutes(3000, date, date)).toBe(completedMonths * 3000);
+    }
   });
 
   test('identifies past months and short month labels', () => {
